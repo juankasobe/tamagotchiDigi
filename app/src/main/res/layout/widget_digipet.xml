@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root_shell"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_shell_crimson"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <!-- Top mini V-Pet hardware header -->
+    <LinearLayout
+        android:id="@+id/widget_header_open_app"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="6dp">
+
+        <ImageView
+            android:id="@+id/widget_status_led"
+            android:layout_width="9dp"
+            android:layout_height="9dp"
+            android:contentDescription="@string/widget_cd_led"
+            android:src="@drawable/widget_led_green" />
+
+        <TextView
+            android:id="@+id/widget_pet_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:text="AGUMON • NOVATO"
+            android:textColor="#FFF8E1"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_badge_alert"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_stats_strip_bg"
+            android:fontFamily="monospace"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="VER.1"
+            android:textColor="#FFD54F"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Main LCD bezel + live vitals row -->
+    <LinearLayout
+        android:id="@+id/widget_lcd_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_bezel_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="6dp">
+
+        <ImageView
+            android:id="@+id/widget_lcd_image"
+            android:layout_width="92dp"
+            android:layout_height="match_parent"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/widget_cd_lcd"
+            android:scaleType="fitCenter" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_hunger_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="HAMBRE  ■■■■"
+                android:textColor="#FFB74D"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_strength_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="FUERZA  ■■□□"
+                android:textColor="#69F0AE"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_status_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:fontFamily="monospace"
+                android:maxLines="2"
+                android:text="Sano y feliz • Toca para abrir"
+                android:textColor="#D6E2F0"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Expanded 4x3 extra telemetry strip (auto-shown when widget is resized taller) -->
+    <LinearLayout
+        android:id="@+id/widget_expanded_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/widget_stats_strip_bg"
+        android:orientation="vertical"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_extra_age_weight"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="EDAD: 0D • 20G"
+                android:textColor="#F3F5FA"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/widget_extra_power_mistakes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="48 DP • FALLOS: 0"
+                android:textColor="#90CAF9"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/widget_evolution_progress_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:text="EVOLUCIÓN: 35%  ■■■□□□□□□□"
+            android:textColor="#FFD54F"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 4 Quick-Action tactile buttons (Feed, Clean, Heal, Lights) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_btn_feed"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_btn_bg"
+            android:contentDescription="@string/widget_cd_feed"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingVertical="6dp"
+            android:text="COMER"
+            android:textColor="#2E2006"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_btn_clean"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_btn_bg"
+            android:contentDescription="@string/widget_cd_clean"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingVertical="6dp"
+            android:text="LIMPIAR"
+            android:textColor="#2E2006"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_btn_heal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_btn_bg"
+            android:contentDescription="@string/widget_cd_heal"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingVertical="6dp"
+            android:text="CURAR"
+            android:textColor="#2E2006"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_btn_lights"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_btn_bg"
+            android:contentDescription="@string/widget_cd_lights"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:minHeight="40dp"
+            android:paddingVertical="6dp"
+            android:text="LUZ"
+            android:textColor="#2E2006"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>

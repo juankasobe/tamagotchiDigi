@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">DigiPet Color</string>
+    <string name="device_subtitle">DIGITAL MONSTER COLOR</string>
+    <string name="cd_sound_toggle">Alternar sonido retro</string>
+    <string name="cd_shell_theme">Cambiar color de carcasa</string>
+    <string name="cd_open_digidex">Abrir DigiDex y Diario</string>
+    <string name="cd_button_a">Botón A seleccionar</string>
+    <string name="cd_button_b">Botón B confirmar</string>
+    <string name="cd_button_c">Botón C cancelar</string>
+    <string name="btn_a_hint">SEL</string>
+    <string name="btn_b_hint">OK</string>
+    <string name="btn_c_hint">ATRÁS</string>
+    <string name="tab_digidex">DigiDex</string>
+    <string name="tab_care_log">Diario</string>
+    <string name="tab_evolution_guide">Evolución</string>
+    <string name="action_new_egg">Nuevo Digitama</string>
+    <string name="action_evolve_now">¡Evolucionar!</string>
+    <string name="confirm_reset_title">¿Criar un nuevo Digitama?</string>
+    <string name="confirm_reset_body">Tu Digimon actual comenzará un nuevo ciclo desde el huevo, pero conservarás todas las especies desbloqueadas en la DigiDex.</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="shell_crimson">Rojo Ladrillo</string>
+    <string name="shell_steel">Gris 1997</string>
+    <string name="shell_cobalt">Azul Digital</string>
+    <string name="empty_care_log">Aún no hay eventos registrados. Alimenta o entrena a tu Digimon para comenzar su historia.</string>
+    <string name="cd_pin_widget">Añadir widget a la pantalla de inicio</string>
+    <string name="widget_description">Observa a tu Digimon en tiempo real y aliméntalo, límpialo, cúralo o apaga la luz desde tu pantalla de inicio.</string>
+    <string name="widget_cd_led">Indicador de estado del Digimon</string>
+    <string name="widget_cd_lcd">Pantalla LCD de tu Digimon</string>
+    <string name="widget_cd_feed">Dar carne al Digimon</string>
+    <string name="widget_cd_clean">Limpiar desechos del Digimon</string>
+    <string name="widget_cd_heal">Curar al Digimon</string>
+    <string name="widget_cd_lights">Encender o apagar la luz del Digimon</string>
+</resources>

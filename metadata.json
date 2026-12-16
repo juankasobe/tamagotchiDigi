@@ -1,0 +1,6 @@
+{
+  "name": "DigiPet Color",
+  "description": "Juego estilo Tamagotchi retro a color basado en Digimon (Agumon) con sprites pixel-art pulidos, evolución por cuidados diarios, dos minijuegos clásicos y sonidos retro suaves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
