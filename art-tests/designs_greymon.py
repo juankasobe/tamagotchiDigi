@@ -1,18 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Greymon - side profile traced from the generated Greymon sprite (greymon-v2).
+"""Greymon - traced from the generated Greymon sprite (greymon-v2 / g2-greymon).
 
-Brown horned skull helmet with red eye, tan jaw/teeth, orange body with blue
-tiger stripes, tail sweeping up on the right, grey-white claws.
+Chunky side profile facing left: brown horned skull helmet with red eye, tan
+teeth band, orange body with blue tiger stripes, tail sweeping up on the right,
+grey-white claws.
 """
-from redesign_core import R, Grid
+from redesign_core import Grid
 
 PALETTE = {
-    "K": "#150E0C",  # crisp outline
-    "B": "#5C3A2A",  # brown skull helmet
-    "N": "#3A2219",  # dark brown helmet shade
-    "L": "#80543C",  # light brown helmet highlight
-    "J": "#D9B98A",  # tan jaw / teeth band
-    "E": "#F01414",  # red eye
+    "K": "#0A0A0A",  # crisp outline
+    "B": "#4A2A1A",  # brown skull helmet
+    "L": "#6B4A38",  # light brown helmet highlight
+    "J": "#C8A46A",  # tan tail highlight
+    "E": "#F01010",  # red eye
     "T": "#F88808",  # orange body
     "H": "#FFB040",  # orange highlight
     "D": "#C84808",  # orange shadow
@@ -25,31 +25,30 @@ PALETTE = {
 }
 
 BASE = [
-    R(24),                                                      # 0
-    R(2, "KBK", 8, "KBK", 8),                                   # 1  horn tips
-    R(1, "KBBKKKKKKKKKKBBK", 7),                                # 2
-    R(1, "KBBK", 1, "KKKKKK", 1, "KBBK", 7),                    # 3
-    R(1, "K", "B" * 16, "K", 5),                                # 4  helmet top
-    R(1, "K", "BBLL", "B" * 11, "NN", "K", 4),                  # 5
-    R(1, "K", "BBBBB", "KEEK", "BBBBBB", "NN", "K", 4),         # 6  red eye
-    R(1, "K", "BBBBB", "KEEK", "BBBBB", "NNN", "K", 4),         # 7
-    R(1, "K", "B" * 14, "NNN", "K", 4),                         # 8
-    R(1, "K", "J" * 12, "NN", "K", 7),                          # 9  tan jaw
-    R(1, "K", "JWJWJWKJKJKJ", "NN", "K", 7),                    # 10 teeth band
-    # ---- torso / arm / tail / legs (traced from generated sprite) ----
-    R(1, "K" * 15, ".", "KKTHTK", "."),                         # 11 chin outline separates jaw from chest
-    R(4, "K", "TSTPTSTTD", "KKKK", "PTDKK", 1),                 # 12
-    R(4, "K", "TTSTHTTSTPK", "K", "TTSKK", 2),                  # 13 (pattern 11 chars)
-    R(2, "KWWK", 1, "TSTHTTST", "K", "TTDSKK", 2),              # 14 arm claw
-    R(2, "KWWK", 1, "TSTHTTST", "K", "HDDDSK", 2),              # 15
-    "..KKKKKKDTTTSSTDDDTK....",                                 # 16
-    "...KKKKTTDTDTHTDKKK.....",                                 # 17
-    "......KKDDKDKKTTDK......",                                 # 18
-    ".....KKTTDDKKKTDDKK.....",                                 # 19
-    "....KCCCTDDKKTTTTTK.....",                                 # 20
-    "....KKKKKKKKKKKKKKK.....",                                 # 21
-    ".....KKKKKK.KKKKKK......",                                 # 22
-    R(24),                                                      # 23
+    "........................",  # 0
+    "..KKK........KKK........",  # 1
+    ".KKKKKKKKKKKKKKK........",  # 2
+    ".KKKKKKKLLKKKLLK........",  # 3
+    ".KKKKBKLBBBLBBKK........",  # 4
+    ".KKKKKBBBKKKKKK.........",  # 5
+    ".KLKLBKBDEKBBKK.........",  # 6  red eye
+    ".KBBBBBBKBLKSKK.........",  # 7
+    ".KLBBBBBBBLLDKK.........",  # 8
+    ".KLBBBBKDTTTDK......KK..",  # 9
+    ".KKWKWKTTTTTDKK...KKKKK.",  # 10 teeth / snout
+    "..KKKHHTSSDDSDKK.KKTJTK.",  # 11
+    "...KKKKKKDKPDTKKKKPTDKK.",  # 12
+    "...KTKKKKTTTTTTTKTTSKK..",  # 13
+    "..KKTWTKKTDTKTTDSTTDK...",  # 14 arm claw
+    "..KKKKKKKTTKKKWDDDSKK...",  # 15
+    "..KKKKKKDTTTSSTDDDTK....",  # 16
+    "...KKKKTTDTDTLTDKKK.....",  # 17
+    "......KKDDKDKKTTDK......",  # 18
+    ".....KKTTDDKKKTDDKK.....",  # 19
+    "....KCCCTDDKKTTTTTK.....",  # 20 grey foot claws
+    "....KKKKKKKKKKKKKKK.....",  # 21
+    ".....KKKKKK.KKKKKK......",  # 22
+    "........................",  # 23
 ]
 
 
@@ -57,44 +56,49 @@ def _poses():
     b = lambda: Grid(BASE)
     out = {"IDLE_1": b(), "IDLE_2": b().shift(0, 1)}
 
-    # HAPPY: bounce up, closed happy eye arc
+    # HAPPY: bounce up, closed happy eye arc (eye after shift at row 5 col 9)
     g = b().shift(0, -1)
-    g.fill(7, 5, 4, 3, "B")
-    g.patch(7, 5, [".KK.", "K__K"])
+    g.fill(8, 5, 3, 2, "B")
+    g.patch(8, 5, [".K.", "K_K"])
     out["HAPPY"] = g
 
-    # EAT: open mouth with red tongue and white fangs (jaw stays above chest line)
+    # EAT: open mouth with white fangs and red tongue / lower jaw
     g = b()
-    g.patch(1, 10, ["KWWRRRRRRRWWKNNK"])
+    g.patch(0, 10, [
+        "KKKKKKKK",
+        "KWKWKRRR",
+        "KRRRRRRK",
+    ])
     out["EAT"] = g
 
-    # ATTACK: lunge left, fierce narrowed eye, roaring fanged maw (no fire)
+    # ATTACK: lunge left, fierce narrowed red eye, fanged roaring maw (no fire)
     g = b().shift(-1, 0)
-    g.fill(6, 5, 4, 3, "B")
-    g.patch(6, 5, ["KKKK", "_KEE", "__KK"])
-    g.patch(0, 9, [
-        "KJJWJWJWJWJWJNNK",
-        "KKKKKKKKKKKKKKKK",
+    g.fill(7, 6, 3, 2, "B")
+    g.patch(7, 6, ["EE", "KK"])
+    g.patch(0, 10, [
+        "KKKKKKKK",
+        "KWKWKRRR",
+        "KRRRRRRK",
     ])
     out["ATTACK"] = g
 
-    # SLEEP: squashed with closed eyelid (eye after squash at rows 8-9)
+    # SLEEP: squashed with closed eyelid (eye after squash at row 8 col 9)
     g = b().squash(12)
-    g.fill(7, 8, 4, 2, "B")
-    g.patch(7, 9, ["KKKK"])
+    g.fill(8, 8, 3, 2, "B")
+    g.patch(8, 9, ["KKK"])
     out["SLEEP"] = g
 
-    # SAD: squashed, droopy eye, teardrop
+    # SAD: squashed, droopy red eye, teardrop
     g = b().squash(12)
-    g.fill(7, 8, 4, 2, "B")
-    g.patch(8, 8, ["EE"])
-    g.set(6, 10, "U").set(6, 11, "U").set(5, 11, "U")
+    g.fill(8, 8, 3, 2, "B")
+    g.patch(9, 8, ["E"])
+    g.set(8, 10, "U").set(8, 11, "U").set(7, 11, "U")
     out["SAD"] = g
 
     # SICK: squashed, dizzy X eye
     g = b().squash(12)
-    g.fill(7, 8, 4, 2, "B")
-    g.patch(7, 8, ["K_K", "_K_", "K_K"])
+    g.fill(8, 8, 3, 2, "B")
+    g.patch(8, 8, ["K_K", "_K_", "K_K"])
     out["SICK"] = g
     return out
 

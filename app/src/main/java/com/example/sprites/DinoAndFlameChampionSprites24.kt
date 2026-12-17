@@ -10,12 +10,11 @@ import androidx.compose.ui.graphics.Color
 object DinoAndFlameChampionSprites24 {
 
     private val greymonPalette = mapOf(
-        'K' to Color(0xFF150E0C),
-        'B' to Color(0xFF5C3A2A),
-        'N' to Color(0xFF3A2219),
-        'L' to Color(0xFF80543C),
-        'J' to Color(0xFFD9B98A),
-        'E' to Color(0xFFF01414),
+        'K' to Color(0xFF0A0A0A),
+        'B' to Color(0xFF4A2A1A),
+        'L' to Color(0xFF6B4A38),
+        'J' to Color(0xFFC8A46A),
+        'E' to Color(0xFFF01010),
         'T' to Color(0xFFF88808),
         'H' to Color(0xFFFFB040),
         'D' to Color(0xFFC84808),
@@ -29,23 +28,23 @@ object DinoAndFlameChampionSprites24 {
 
     private val greymonBase = listOf(
         "........................",
-        "..KBK........KBK........",
-        ".KBBKKKKKKKKKKBBK.......",
-        ".KBBK.KKKKKK.KBBK.......",
-        ".KBBBBBBBBBBBBBBBBK.....",
-        ".KBBLLBBBBBBBBBBBNNK....",
-        ".KBBBBBKEEKBBBBBBNNK....",
-        ".KBBBBBKEEKBBBBBNNNK....",
-        ".KBBBBBBBBBBBBBBNNNK....",
-        ".KJJJJJJJJJJJJNNK.......",
-        ".KJWJWJWKJKJKJNNK.......",
-        ".KKKKKKKKKKKKKKK.KKTHTK.",
-        "....KTSTPTSTTDKKKKPTDKK.",
-        "....KTTSTHTTSTPKKTTSKK..",
-        "..KWWK.TSTHTTSTKTTDSKK..",
-        "..KWWK.TSTHTTSTKHDDDSK..",
+        "..KKK........KKK........",
+        ".KKKKKKKKKKKKKKK........",
+        ".KKKKKKKLLKKKLLK........",
+        ".KKKKBKLBBBLBBKK........",
+        ".KKKKKBBBKKKKKK.........",
+        ".KLKLBKBDEKBBKK.........",
+        ".KBBBBBBKBLKSKK.........",
+        ".KLBBBBBBBLLDKK.........",
+        ".KLBBBBKDTTTDK......KK..",
+        ".KKWKWKTTTTTDKK...KKKKK.",
+        "..KKKHHTSSDDSDKK.KKTJTK.",
+        "...KKKKKKDKPDTKKKKPTDKK.",
+        "...KTKKKKTTTTTTTKTTSKK..",
+        "..KKTWTKKTDTKTTDSTTDK...",
+        "..KKKKKKKTTKKKWDDDSKK...",
         "..KKKKKKDTTTSSTDDDTK....",
-        "...KKKKTTDTDTHTDKKK.....",
+        "...KKKKTTDTDTLTDKKK.....",
         "......KKDDKDKKTTDK......",
         ".....KKTTDDKKKTDDKK.....",
         "....KCCCTDDKKTTTTTK.....",
@@ -58,41 +57,45 @@ object DinoAndFlameChampionSprites24 {
         SpritePose.IDLE_1 -> PixelGrid24(greymonBase).toSprite(greymonPalette)
         SpritePose.IDLE_2 -> PixelGrid24(greymonBase).shift(0, 1).toSprite(greymonPalette)
         SpritePose.HAPPY -> PixelGrid24(greymonBase).shift(0, -1).apply {
-            fillRect(7, 5, 4, 3, 'B')
-            patch(7, 5, listOf(
-                ".KK.",
-                "K__K"
+            fillRect(8, 5, 3, 2, 'B')
+            patch(8, 5, listOf(
+                ".K.",
+                "K_K"
             ))
         }.toSprite(greymonPalette)
         SpritePose.EAT -> PixelGrid24(greymonBase).apply {
-            patch(1, 10, listOf("KWWRRRRRRRWWKNNK"))
+            patch(0, 10, listOf(
+                "KKKKKKKK",
+                "KWKWKRRR",
+                "KRRRRRRK"
+            ))
         }.toSprite(greymonPalette)
         SpritePose.ATTACK -> PixelGrid24(greymonBase).shift(-1, 0).apply {
-            fillRect(6, 5, 4, 3, 'B')
-            patch(6, 5, listOf(
-                "KKKK",
-                "_KEE",
-                "__KK"
+            fillRect(7, 6, 3, 2, 'B')
+            patch(7, 6, listOf(
+                "EE",
+                "KK"
             ))
-            patch(0, 9, listOf(
-                "KJJWJWJWJWJWJNNK",
-                "KKKKKKKKKKKKKKKK"
+            patch(0, 10, listOf(
+                "KKKKKKKK",
+                "KWKWKRRR",
+                "KRRRRRRK"
             ))
         }.toSprite(greymonPalette)
         SpritePose.SLEEP -> PixelGrid24(greymonBase).squashDown(12).apply {
-            fillRect(7, 8, 4, 2, 'B')
-            patch(7, 9, listOf("KKKK"))
+            fillRect(8, 8, 3, 2, 'B')
+            patch(8, 9, listOf("KKK"))
         }.toSprite(greymonPalette)
         SpritePose.SAD -> PixelGrid24(greymonBase).squashDown(12).apply {
-            fillRect(7, 8, 4, 2, 'B')
-            patch(8, 8, listOf("EE"))
-            set(6, 10, 'U')
-            set(6, 11, 'U')
-            set(5, 11, 'U')
+            fillRect(8, 8, 3, 2, 'B')
+            patch(9, 8, listOf("E"))
+            set(8, 10, 'U')
+            set(8, 11, 'U')
+            set(7, 11, 'U')
         }.toSprite(greymonPalette)
         SpritePose.SICK -> PixelGrid24(greymonBase).squashDown(12).apply {
-            fillRect(7, 8, 4, 2, 'B')
-            patch(7, 8, listOf(
+            fillRect(8, 8, 3, 2, 'B')
+            patch(8, 8, listOf(
                 "K_K",
                 "_K_",
                 "K_K"
