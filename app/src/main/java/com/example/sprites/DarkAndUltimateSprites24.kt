@@ -5,36 +5,116 @@ import androidx.compose.ui.graphics.Color
 /**
  * Hand-crafted 24x24 high-detail retro color sprites for MetalGreymon, Devimon, Numemon,
  * Mamemon, and Monzaemon with all 8 distinct poses (IDLE_1, IDLE_2, HAPPY, EAT, ATTACK, SLEEP, SAD, SICK).
+ * ATTACK poses show posture/expression only; the game renders the fireball effect itself.
  */
 object DarkAndUltimateSprites24 {
 
-    private val metalGreymonPalette = mapOf(
-        'K' to Color(0xFF14131B), // crisp outline
-        'S' to Color(0xFFDCE4EA), // gleaming chrome helmet & Trident Arm
-        'M' to Color(0xFF8396A4), // metallic steel shading
-        'W' to Color(0xFFFFFFFF), // chrome specular highlight & claws
-        'O' to Color(0xFFF48C22), // vibrant orange body
-        'H' to Color(0xFFFFC14A), // sunlit orange highlight
-        'D' to Color(0xFFC25510), // deep orange shadow
-        'T' to Color(0xFF1A5EAC), // royal blue tiger stripes
-        'V' to Color(0xFF9C4DCC), // tattered purple cyber wings
-        'P' to Color(0xFF5D257D), // dark wing shadow
-        'R' to Color(0xFFE53935), // crimson wild mane & jaw
-        'C' to Color(0xFF26E8FF), // Giga Destroyer cyan eye & core
-        'Y' to Color(0xFFFFEE58), // energy spark
-        'U' to Color(0xFF4FC3F7)  // sad teardrop
-    )
-
     private val devimonPalette = mapOf(
         'K' to Color(0xFF0D0F18),
-        'N' to Color(0xFF28335C), // dark navy body
-        'B' to Color(0xFF42548E), // blue highlight
-        'P' to Color(0xFF1B1F38), // bat wing membrane
-        'R' to Color(0xFFE53935), // glowing crimson eyes & chest mark
-        'W' to Color(0xFFEFF4FA), // pale claws & mask glint
-        'M' to Color(0xFF9C1628), // mouth interior
-        'U' to Color(0xFF4FC3F7)  // sad teardrop
+        'N' to Color(0xFF28335C),
+        'B' to Color(0xFF42548E),
+        'P' to Color(0xFF1B1F38),
+        'R' to Color(0xFFE53935),
+        'W' to Color(0xFFEFF4FA),
+        'M' to Color(0xFF9C1628),
+        'U' to Color(0xFF4FC3F7)
     )
+
+    private val devimonBase = listOf(
+        "......KK........KK......",
+        ".....KPK........KPK.....",
+        ".....KPKKNNNNNNKKPK.....",
+        ".......KNNNNNNNNK.......",
+        "..KPPPKNBNNNNNNNNKPPPK..",
+        ".KPPPPKNRRNNNNRRNKPPPPK.",
+        ".KPPPPKNRRNNNNRRNKPPPPK.",
+        ".KPPPPKNNNWWWWNNNKPPPPK.",
+        ".KPPPPKNNWWNNWWNNKPPPPK.",
+        ".KPPPPKNBNNRRNNBNKPPPPK.",
+        ".KPPPPKNBNNRRNNBNKPPPPK.",
+        ".KPPPPKNNNNRRNNNNKPPPPK.",
+        ".KPPPP..KNNRRNNK..PPPPK.",
+        ".KPPPP.KNBNNNNBNK.PPPPK.",
+        ".KPPP..KNBNNNNBNK..PPPK.",
+        ".KPP..KNNNK..KNNNK..PPK.",
+        ".KPP..KBNBK..KBNBK..PPK.",
+        ".KP...KNNNK..KNNNK...PK.",
+        ".KP...KNNNK..KNNNK...PK.",
+        ".KP...KNNNK..KNNNK...PK.",
+        "......KNNNK..KNNNK......",
+        "......KWWWK..KWWWK......",
+        "......KWKWK..KWKWK......",
+        "........................"
+    )
+
+    fun devimon(pose: SpritePose): PixelSprite = when (pose) {
+        SpritePose.IDLE_1 -> PixelGrid24(devimonBase).toSprite(devimonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(devimonBase).shift(0, 1).toSprite(devimonPalette)
+        SpritePose.HAPPY -> PixelGrid24(devimonBase).shift(0, -1).apply {
+            fillRect(7, 4, 4, 2, 'N')
+            fillRect(13, 4, 4, 2, 'N')
+            patch(7, 4, listOf(
+                ".WW.",
+                "W__W"
+            ))
+            patch(13, 4, listOf(
+                ".WW.",
+                "W__W"
+            ))
+        }.toSprite(devimonPalette)
+        SpritePose.EAT -> PixelGrid24(devimonBase).apply {
+            patch(9, 7, listOf(
+                "WWRRWW",
+                "WMMMMW"
+            ))
+        }.toSprite(devimonPalette)
+        SpritePose.ATTACK -> PixelGrid24(devimonBase).shift(-1, 0).apply {
+            fillRect(7, 5, 3, 2, 'N')
+            fillRect(12, 5, 3, 2, 'N')
+            patch(7, 5, listOf(
+                "RRR",
+                "_RR"
+            ))
+            patch(12, 5, listOf(
+                "RRR",
+                "RR_"
+            ))
+            patch(8, 7, listOf(
+                "WRRRRW",
+                "WMRRMW"
+            ))
+        }.toSprite(devimonPalette)
+        SpritePose.SLEEP -> PixelGrid24(devimonBase).squashDown(12).apply {
+            fillRect(7, 7, 4, 2, 'N')
+            fillRect(13, 7, 4, 2, 'N')
+            patch(7, 8, listOf("WWWW"))
+            patch(13, 8, listOf("WWWW"))
+        }.toSprite(devimonPalette)
+        SpritePose.SAD -> PixelGrid24(devimonBase).squashDown(12).apply {
+            fillRect(8, 7, 2, 2, 'N')
+            fillRect(14, 7, 2, 2, 'N')
+            patch(8, 8, listOf("RR"))
+            patch(14, 8, listOf("RR"))
+            set(8, 9, 'U')
+            set(8, 10, 'U')
+            set(7, 10, 'U')
+            set(15, 9, 'U')
+        }.toSprite(devimonPalette)
+        SpritePose.SICK -> PixelGrid24(devimonBase).squashDown(12).apply {
+            fillRect(7, 7, 3, 3, 'N')
+            fillRect(14, 7, 3, 3, 'N')
+            patch(7, 7, listOf(
+                "W_W",
+                "_W_",
+                "W_W"
+            ))
+            patch(14, 7, listOf(
+                "W_W",
+                "_W_",
+                "W_W"
+            ))
+        }.toSprite(devimonPalette)
+    }
 
     private val numemonPalette = mapOf(
         'K' to Color(0xFF162413),
@@ -45,246 +125,6 @@ object DarkAndUltimateSprites24 {
         'P' to Color(0xFFFF6E91), // derpy pink tongue
         'U' to Color(0xFF4FC3F7)  // sad teardrop
     )
-
-    private val mamemonPalette = mapOf(
-        'K' to Color(0xFF181A24),
-        'W' to Color(0xFFF7F9FC), // pearly sphere highlight
-        'S' to Color(0xFFD5DCE6), // sphere body
-        'G' to Color(0xFF9EABC0), // sphere shadow
-        'R' to Color(0xFFE53935), // red boxing gloves
-        'D' to Color(0xFFA31D1A), // glove shadow
-        'B' to Color(0xFF37474F), // boots
-        'Y' to Color(0xFFFFEE58), // Smile Bomber glow
-        'U' to Color(0xFF4FC3F7)  // sad teardrop
-    )
-
-    private val monzaemonPalette = mapOf(
-        'K' to Color(0xFF21170E),
-        'L' to Color(0xFFFFE57F), // warm yellow highlight
-        'Y' to Color(0xFFFFC107), // teddy yellow
-        'D' to Color(0xFFD18E00), // fur shadow
-        'R' to Color(0xFFE53935), // glowing red eyes
-        'P' to Color(0xFFFF80AB), // pink paw pads & heart
-        'W' to Color(0xFFFFF8E1), // muzzle & belly patch
-        'U' to Color(0xFF4FC3F7)  // sad teardrop
-    )
-
-    // ────────────────────────── METALGREYMON (24x24) ────────────────────
-    // Chrome helmet + 3 metal horns, red mane, purple tattered cyber wings,
-    // massive chrome Trident Arm claw, blue-striped orange body & cyan Giga core.
-
-    private val metalGreymonBase = listOf(
-        "...........K..K...KK..K.",
-        "..........KWKKSK.KVVKVPK",
-        ".....KKKK.KSSKSSKVVVVPPK",
-        "..K.KSSSSKKSSRRRKVVVVPPK",
-        ".KWKSSSSSSKSSRRKKVVVPPPK",
-        ".KWSKSSCSMSSKRRKVVVPPPK.",
-        "..KKKSSMMMSSKKKVVPPPK...",
-        "...KSSMMMMSSSOOOTOKK....",
-        "...KHOWKOWOOOOOOTOOOK...",
-        "....KKKKKKCSSSSOTOOOKK..",
-        "..KK.KHOOKCMCCSSOTOOOKK.",
-        ".KWWK..KKSSMMMMSOTOOODKK",
-        "KWWWSKKSSMMTOOOOOTOOODDK",
-        ".KWWSSSSMKKTOOOOOOOTDDDK",
-        "..KKKKKK..KDOOOOOOODDDKK",
-        "..........KTOOOOKKTOOK..",
-        ".........KHOOOOK..KOOOK.",
-        "........KWHOOOOK..KWHOOK",
-        "........KWWOOOOK..KWWOK.",
-        "........KKKKKKK...KKKKK.",
-        "........................",
-        "........................",
-        "........................",
-        "........................"
-    )
-
-    private val metalGreymonAttackRows = listOf(
-        "..........K..K....KK..K.",
-        ".........KWKKSK..KVVKVPK",
-        "....KKKK.KSSKSSKKVVVVPPK",
-        ".K.KSSSSKKSSRRRKVVVVVPPK",
-        "KWKSSSSSSKSSRRKKVVVVPPPK",
-        "KWSKSSCSMSSKRRKVVVVPPPK.",
-        ".KKKSSMMMSSKKKVVVPPPK...",
-        "..KSSMMMMSSSOOOOTOKK....",
-        ".KCWRRROOOOOOOOOTOOOK...",
-        "..KCWKKCCCCSSSOOTOOOKK..",
-        "KWWK...KKCCYYCCSOTOOODKK",
-        "KWWWSKKSSMMTOOOOOTOOODDK",
-        "KWWWSSSSMKKTOOOOOOOTDDDK",
-        ".KKKKKKK..KDOOOOOOODDDKK",
-        "..........KTOOOOKKTOOK..",
-        ".........KHOOOOK..KOOOK.",
-        "........KWHOOOOK..KWHOOK",
-        "........KWWOOOOK..KWWOK.",
-        "........KKKKKKK...KKKKK.",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................"
-    )
-
-    private val metalGreymonSleepRows = listOf(
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "...........K..K.........",
-        "..........KWKKSK........",
-        ".....KKKK.KSSKSSKKK.....",
-        "..K.KSSSSKKSSRRKVVPK....",
-        ".KWKSSSSSSKSSRRKVVPPK...",
-        ".KWSKSSKKKMSSKKVVVPPK...",
-        "..KKKSSMMMSSSOOVVPPKK...",
-        "...KHOOOOOOOOOOTVPPKK...",
-        "....KKSSMMTOOOOOTDDDK...",
-        "....KWSSMMTOOOOOODDDDK..",
-        ".....KKKKDOOOOOODDDDKK..",
-        "........KWWOOOOKKWWOOOK.",
-        "........KKKKKKKKKKKKKK..",
-        "........................",
-        "........................",
-        "........................",
-        "........................"
-    )
-
-    fun metalGreymon(pose: SpritePose): PixelSprite = when (pose) {
-        SpritePose.IDLE_1 -> PixelGrid24(metalGreymonBase).shift(0, 2).toSprite(metalGreymonPalette)
-        SpritePose.IDLE_2 -> PixelGrid24(metalGreymonBase).shift(0, 3).toSprite(metalGreymonPalette)
-        SpritePose.HAPPY -> PixelGrid24(metalGreymonBase).shift(0, 0).apply {
-            patch(6, 5, listOf("SKKS"))
-            patch(4, 8, listOf(
-                "HOWRRRO",
-                ".KKKKKO"
-            ))
-            patch(1, 8, listOf("KWWK", "KWWK"))
-        }.toSprite(metalGreymonPalette)
-        SpritePose.EAT -> PixelGrid24(metalGreymonBase).shift(0, 2).apply {
-            patch(4, 10, listOf(
-                "HOWRRRO",
-                "KORRRRO",
-                ".KKKKKO"
-            ))
-        }.toSprite(metalGreymonPalette)
-        SpritePose.ATTACK -> PixelGrid24(metalGreymonAttackRows).shift(0, 2).toSprite(metalGreymonPalette)
-        SpritePose.SLEEP -> PixelGrid24(metalGreymonSleepRows).shift(0, 2).toSprite(metalGreymonPalette)
-        SpritePose.SAD -> PixelGrid24(metalGreymonBase).squashDown(11).apply {
-            patch(6, 6, listOf(
-                "SKKS",
-                "SCCS",
-                "SUUS"
-            ))
-        }.toSprite(metalGreymonPalette)
-        SpritePose.SICK -> PixelGrid24(metalGreymonBase).squashDown(11).apply {
-            patch(6, 6, listOf(
-                "KSK",
-                "SKS",
-                "KSK"
-            ))
-        }.toSprite(metalGreymonPalette)
-    }
-
-    // ───────────────────────────── DEVIMON (24x24) ──────────────────────
-
-    private val devimonBase = listOf(
-        "........................",
-        "..K......KKKKKK......K..",
-        ".KPK....KBBBBBBK....KPK.",
-        "KPPPK..KBNNNNNNBK..KPPPK",
-        "KPPPPKKBNNRNNRNNBKKPPPPK",
-        "KPPPPPKBNNNNNNNNBKPPPPPK",
-        "KPPPPPKKNNRRRRNNKKPPPPPK",
-        ".KPPPPK.KBNRRNBK.KPPPPK.",
-        "..KPPPK.KBNRRNBK.KPPPK..",
-        "...KKK.KKNNRRNNKK.KKK...",
-        "......KWKNNNNNNKWK......",
-        ".....KWWKNNNNNNKWWK.....",
-        "......KK.KNNNNK.KK......",
-        ".........KNNNNK.........",
-        "........KNNKKNNK........",
-        "........KNNKKNNK........",
-        ".......KNNK..KNNK.......",
-        ".......KNNK..KNNK.......",
-        "......KNNNK..KNNNK......",
-        "......KWNNK..KNNWK......",
-        "......KKKK....KKKK......",
-        "........................",
-        "........................",
-        "........................"
-    )
-
-    private val devimonSleepRows = listOf(
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        ".........KKKKKK.........",
-        "........KBBBBBBK........",
-        ".......KBNNNNNNBK.......",
-        "......KPKNNKKNNKPK......",
-        ".....KPPKNNNNNNKPPK.....",
-        ".....KPPPKRRRRKPPPK.....",
-        ".....KPPPKNRRNKPPPK.....",
-        ".....KPPPKNNNNKPPPK.....",
-        "......KPPKNNNNKPPK......",
-        ".......KKKNNNNKKK.......",
-        "........KNNKKNNK........",
-        ".......KWNNKKNNWK.......",
-        ".......KKKKKKKKKK.......",
-        "........................",
-        "........................",
-        "........................",
-        "........................"
-    )
-
-    fun devimon(pose: SpritePose): PixelSprite = when (pose) {
-        SpritePose.IDLE_1 -> PixelGrid24(devimonBase).shift(0, 1).toSprite(devimonPalette)
-        SpritePose.IDLE_2 -> PixelGrid24(devimonBase).shift(0, 0).toSprite(devimonPalette)
-        SpritePose.HAPPY -> PixelGrid24(devimonBase).shift(0, -1).apply {
-            patch(9, 3, listOf(
-                "RR..RR",
-                "N....N",
-                ".WWWW."
-            ))
-        }.toSprite(devimonPalette)
-        SpritePose.EAT -> PixelGrid24(devimonBase).shift(0, 1).apply {
-            patch(9, 6, listOf(
-                "WMMMMW",
-                ".MMMM."
-            ))
-        }.toSprite(devimonPalette)
-        SpritePose.ATTACK -> PixelGrid24(devimonBase).shift(-1, 0).apply {
-            patch(2, 9, listOf(
-                "WWWRR",
-                "WWWRR"
-            ))
-            patch(9, 4, listOf("RRNNRR"))
-        }.toSprite(devimonPalette)
-        SpritePose.SLEEP -> PixelGrid24(devimonSleepRows).shift(0, 2).toSprite(devimonPalette)
-        SpritePose.SAD -> PixelGrid24(devimonBase).squashDown(11).apply {
-            patch(9, 5, listOf(
-                "KNNNNK",
-                "NRNNRN",
-                ".U..U."
-            ))
-        }.toSprite(devimonPalette)
-        SpritePose.SICK -> PixelGrid24(devimonBase).squashDown(11).apply {
-            patch(9, 5, listOf(
-                "RN..NR",
-                ".R..R.",
-                "RN..NR"
-            ))
-        }.toSprite(devimonPalette)
-    }
 
     // ───────────────────────────── NUMEMON (24x24) ──────────────────────
 
@@ -384,150 +224,365 @@ object DarkAndUltimateSprites24 {
         }.toSprite(numemonPalette)
     }
 
-    // ───────────────────────────── MAMEMON (24x24) ──────────────────────
+    private val metalgreymonPalette = mapOf(
+        'K' to Color(0xFF081018),
+        'S' to Color(0xFFC8C8C8),
+        'G' to Color(0xFFA8A8A8),
+        'M' to Color(0xFF787878),
+        'D' to Color(0xFF585868),
+        'W' to Color(0xFFFFFFFF),
+        'H' to Color(0xFFA89868),
+        'J' to Color(0xFFD8C898),
+        'P' to Color(0xFF4A44A8),
+        'V' to Color(0xFF2A2A70),
+        'R' to Color(0xFFB83818),
+        'F' to Color(0xFFE82820),
+        'O' to Color(0xFFF89818),
+        'A' to Color(0xFFFFB020),
+        'B' to Color(0xFFD86808),
+        'T' to Color(0xFF0A4090),
+        'C' to Color(0xFF1878F0),
+        'U' to Color(0xFF4FC3F7)
+    )
+
+    private val metalgreymonBase = listOf(
+        "........................",
+        "...................K....",
+        ".........K........KHK...",
+        "........KHKKKKKKKKKHK...",
+        "........KHKMGGGMGMKHK...",
+        "........KHMGGCKGGSHHK...",
+        "..K.KK.KRMMMSTKMGGGMK...",
+        ".KVKVVKKRRRMGGDGGGGGK...",
+        ".KVWPVVVKRKMMGMGGMGMK...",
+        "..KKKKWVKKFMKBHMGMMMK...",
+        ".KKK.KVVKKBMBOOBJWHK....",
+        ".BORK.KKKKDBOBOOOBK.....",
+        ".KPOBKVVBRDBBBBKKKK.....",
+        "..KBDKVBBBDMGMKDGMMK....",
+        "..KBKKKBOBKMMGKMGGGSKK..",
+        "...KKRTBODHKBKKBMMMKMGK.",
+        "...KRRRTJDMGOBTKKKMMKK..",
+        "....KRRBTHMBOBOK..KMK...",
+        ".....KKOAORBRBOK...K....",
+        ".....KOOOBKKBBBK.K......",
+        ".....KOOOK.KBBOOKWK.....",
+        "....KBJJASKKRBOSSK......",
+        ".....KKKKK..KKKKK.......",
+        "........................"
+    )
+
+    fun metalGreymon(pose: SpritePose): PixelSprite = when (pose) {
+        SpritePose.IDLE_1 -> PixelGrid24(metalgreymonBase).toSprite(metalgreymonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(metalgreymonBase).shift(0, 1).toSprite(metalgreymonPalette)
+        SpritePose.HAPPY -> PixelGrid24(metalgreymonBase).shift(0, -1).apply {
+            fillRect(12, 4, 4, 3, 'G')
+            patch(12, 4, listOf(
+                ".KK.",
+                "K__K"
+            ))
+        }.toSprite(metalgreymonPalette)
+        SpritePose.EAT -> PixelGrid24(metalgreymonBase).apply {
+            patch(10, 11, listOf(
+                "KKKKKKKK",
+                "KWKWKWKK"
+            ))
+        }.toSprite(metalgreymonPalette)
+        SpritePose.ATTACK -> PixelGrid24(metalgreymonBase).shift(-1, 0).apply {
+            fillRect(11, 5, 4, 3, 'G')
+            patch(12, 5, listOf("CC"))
+            patch(11, 6, listOf("KKKK"))
+            patch(8, 11, listOf(
+                "KKKKKKKKK",
+                "KWKWKWKK."
+            ))
+        }.toSprite(metalgreymonPalette)
+        SpritePose.SLEEP -> PixelGrid24(metalgreymonBase).squashDown(12).apply {
+            fillRect(12, 7, 4, 3, 'G')
+            patch(12, 8, listOf("KKKK"))
+        }.toSprite(metalgreymonPalette)
+        SpritePose.SAD -> PixelGrid24(metalgreymonBase).squashDown(12).apply {
+            fillRect(12, 7, 4, 3, 'G')
+            patch(13, 7, listOf("CC"))
+            set(12, 10, 'U')
+            set(12, 11, 'U')
+            set(11, 11, 'U')
+        }.toSprite(metalgreymonPalette)
+        SpritePose.SICK -> PixelGrid24(metalgreymonBase).squashDown(12).apply {
+            fillRect(12, 7, 4, 3, 'G')
+            patch(12, 7, listOf(
+                "K_K",
+                "_K_",
+                "K_K"
+            ))
+        }.toSprite(metalgreymonPalette)
+    }
+
+    private val mamemonPalette = mapOf(
+        'K' to Color(0xFF181A24),
+        'W' to Color(0xFFF7F9FC),
+        'S' to Color(0xFFD5DCE6),
+        'G' to Color(0xFF9EABC0),
+        'R' to Color(0xFFE53935),
+        'D' to Color(0xFFA31D1A),
+        'B' to Color(0xFF37474F),
+        'M' to Color(0xFF7A1620),
+        'P' to Color(0xFFFF7A9A),
+        'U' to Color(0xFF4FC3F7)
+    )
 
     private val mamemonBase = listOf(
         "........................",
         "........................",
         "........KKKKKKKK........",
-        "......KKWWWWWWWWKK......",
-        ".....KWWWSSSSSSWWWK.....",
-        "....KWWSSSSSSSSSSGGK....",
-        "...KWSSSSSSSSSSSSSGGK...",
-        "...KSSSKKSSSSKKSSSSGK...",
-        "...KSSSKKSSSSKKSSSSGK...",
-        "..KKSSSSSSSSSSSSSSSGKK..",
-        ".KRRKSSSSSSSSSSSSSSKRRK.",
-        "KRRRDRSSSKKKKSSSSDRRRRK.",
-        "KRRRDRSSSSSSSSSSSDRRRRK.",
-        ".KKKKSSSSSSSSSSSSSKKKK..",
-        "...KSSSSSSSSSSSSSSGGK...",
-        "....KSSSSSSSSSSSSGGK....",
-        ".....KKGGGGGGGGGGKK.....",
-        ".......KBBKKKKBBK.......",
-        "......KBBBK..KBBBK......",
-        ".....KBBBBK..KBBBBK.....",
-        ".....KKKKK....KKKKK.....",
-        "........................",
-        "........................",
+        ".....KWWWSSSSSSSGGK.....",
+        "....KWWWSSSSSSSSGGGK....",
+        "...KWWWWSSSSSSSSSGGGK...",
+        "..KWWWWSSSSSSSSSSGGGGK..",
+        "..KWWWSSSSSSSSSSSGGGGK..",
+        "..KWWWSSKKKSSKKKSGGGGK..",
+        "..KWWSSSKWKSSKWKSGGGGK..",
+        "..KKK.SSKKKSSKKKSG.KKK..",
+        ".KRRRKSSSSSSSSSSSGKRRRK.",
+        ".KWRRKSSKSSSSSSKSGKRRWK.",
+        ".KRRDKSSSKMMMMKSSGKDDRK.",
+        "..KKK.SSSSKPPKSSSG.KKK..",
+        "...KWSSSSSSSSSSSGGGGK...",
+        "....KWSSSSSSSSSSGGGK....",
+        "......KSSSSSSSSGGK......",
+        ".....KKKK......KKKK.....",
+        "....KBBBBK....KBBBBK....",
+        "....KBSBBK....KBSBBK....",
+        "....KBSBBK....KBSBBK....",
+        "....KKKKKK....KKKKKK....",
         "........................"
     )
 
     fun mamemon(pose: SpritePose): PixelSprite = when (pose) {
-        SpritePose.IDLE_1 -> PixelGrid24(mamemonBase).shift(0, 1).toSprite(mamemonPalette)
-        SpritePose.IDLE_2 -> PixelGrid24(mamemonBase).shift(0, 0).toSprite(mamemonPalette)
-        SpritePose.HAPPY -> PixelGrid24(mamemonBase).shift(0, -2).apply {
-            patch(6, 5, listOf(
-                ".KK....KK.",
-                "K..K..K..K"
+        SpritePose.IDLE_1 -> PixelGrid24(mamemonBase).toSprite(mamemonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(mamemonBase).shift(0, 1).toSprite(mamemonPalette)
+        SpritePose.HAPPY -> PixelGrid24(mamemonBase).shift(0, -1).apply {
+            fillRect(7, 7, 5, 4, 'S')
+            fillRect(13, 7, 5, 4, 'S')
+            patch(7, 7, listOf(
+                ".KK.",
+                "K__K"
+            ))
+            patch(13, 7, listOf(
+                ".KK.",
+                "K__K"
+            ))
+            patch(7, 10, listOf(
+                "K________K",
+                "_KMWWWWMK_",
+                "_KMPPPPMK_",
+                "__KMPPMK__",
+                "___KKKK___"
             ))
         }.toSprite(mamemonPalette)
-        SpritePose.EAT -> PixelGrid24(mamemonBase).shift(0, 1).apply {
-            patch(9, 11, listOf(
-                "KRRRRK",
-                ".KRRK."
+        SpritePose.EAT -> PixelGrid24(mamemonBase).apply {
+            patch(7, 11, listOf(
+                "K________K",
+                "_KMMMMMMK_",
+                "_KMPPPPMK_",
+                "__KPPPPK__",
+                "___KKKK___"
             ))
         }.toSprite(mamemonPalette)
         SpritePose.ATTACK -> PixelGrid24(mamemonBase).shift(-1, 0).apply {
-            patch(0, 8, listOf(
-                "YYRRK",
-                "YRRDK",
-                "YYRRK"
+            fillRect(7, 8, 5, 4, 'S')
+            fillRect(13, 8, 5, 4, 'S')
+            patch(7, 8, listOf(
+                "KKK",
+                "KWR",
+                "KKK"
+            ))
+            patch(13, 8, listOf(
+                "KKK",
+                "RWK",
+                "KKK"
+            ))
+            patch(8, 12, listOf(
+                "K______K",
+                "KMMMMMMK",
+                "KMKPPKMK",
+                "_KKKKKK_"
+            ))
+            fillRect(1, 9, 4, 6, 'S')
+            patch(1, 8, listOf(
+                ".KKKK.",
+                "KRRRRK",
+                "KWRRRK",
+                "KRRRDK",
+                "KRRDDK",
+                ".KKKK."
             ))
         }.toSprite(mamemonPalette)
-        SpritePose.SLEEP -> PixelGrid24(mamemonBase).squashDown(13).apply {
-            patch(6, 9, listOf(
-                "SSSSSS.SSSSS",
-                "KKKKSS.KKKKK",
-                "SSSSSS.SSSSS"
+        SpritePose.SLEEP -> PixelGrid24(mamemonBase).squashDown(12).apply {
+            fillRect(7, 10, 5, 4, 'S')
+            fillRect(13, 10, 5, 4, 'S')
+            patch(7, 11, listOf("KKKK"))
+            patch(13, 11, listOf("KKKK"))
+        }.toSprite(mamemonPalette)
+        SpritePose.SAD -> PixelGrid24(mamemonBase).squashDown(12).apply {
+            fillRect(7, 10, 5, 4, 'S')
+            fillRect(13, 10, 5, 4, 'S')
+            patch(7, 10, listOf(
+                "KKKK",
+                "KKKK",
+                "_KK_"
+            ))
+            patch(13, 10, listOf(
+                "KKKK",
+                "KKKK",
+                "_KK_"
+            ))
+            set(8, 14, 'U')
+            set(8, 15, 'U')
+            set(9, 14, 'U')
+            set(15, 14, 'U')
+            set(15, 15, 'U')
+            patch(8, 15, listOf(
+                "K______K",
+                "_KKKKKK_"
             ))
         }.toSprite(mamemonPalette)
-        SpritePose.SAD -> PixelGrid24(mamemonBase).squashDown(13).apply {
-            patch(6, 9, listOf(
-                "SSKKSSSSKKSS",
-                "SSUUSSSSUUSS"
+        SpritePose.SICK -> PixelGrid24(mamemonBase).squashDown(12).apply {
+            fillRect(7, 10, 5, 4, 'S')
+            fillRect(13, 10, 5, 4, 'S')
+            patch(7, 10, listOf(
+                "K__K",
+                "_KK_",
+                "_KK_",
+                "K__K"
             ))
-        }.toSprite(mamemonPalette)
-        SpritePose.SICK -> PixelGrid24(mamemonBase).squashDown(13).apply {
-            patch(6, 8, listOf(
-                "KSK....KSK",
-                "SKS....SKS",
-                "KSK....KSK"
+            patch(13, 10, listOf(
+                "K__K",
+                "_KK_",
+                "_KK_",
+                "K__K"
             ))
         }.toSprite(mamemonPalette)
     }
 
-    // ──────────────────────────── MONZAEMON (24x24) ─────────────────────
+    private val monzaemonPalette = mapOf(
+        'K' to Color(0xFF21170E),
+        'L' to Color(0xFFFFE57F),
+        'Y' to Color(0xFFFFC107),
+        'D' to Color(0xFFD18E00),
+        'W' to Color(0xFFFFF8E1),
+        'P' to Color(0xFFFF80AB),
+        'M' to Color(0xFF7A4A14),
+        'U' to Color(0xFF4FC3F7)
+    )
 
     private val monzaemonBase = listOf(
         "........................",
-        "....KKKK........KKKK....",
-        "...KLLYYK......KYYLLK...",
-        "...KYYLLKKKKKKKKLLYYK...",
-        "....KLLYYYYYYYYYYLLK....",
-        "...KLYYYYYYYYYYYYYYLK...",
-        "...KYYYRYYYYYYYYRYYYK...",
-        "...KYYYRYYWWWWYYRYYYK...",
-        "...KYYYYYYWKKWYYYYYYK...",
-        "....KYYYYYYWWYYYYYYK....",
-        "..KKKYYYYYYYYYYYYYYKKK..",
-        ".KYYYKYYYYWWWWYYYYKYYYK.",
-        ".KPPYKYYYWWWWWWYYYKPPYK.",
-        "..KKK.KYYWWWWWWYYK.KKK..",
-        "......KYYYWWWWYYYK......",
-        "......KYYYYYYYYYYK......",
-        ".....KYYYDKKKKDYYYK.....",
-        ".....KYYYK....KYYYK.....",
-        "....KYYYK......KYYYK....",
-        "....KPPYK......KYPPK....",
-        "....KKKK........KKKK....",
-        "........................",
-        "........................",
+        "..KKKK............KKKK..",
+        ".KLLYYK..........KYYLLK.",
+        ".KLYDYKKKKKKKKKKKKYYDLK.",
+        ".KLYDYKLYYYYYYYYDKYYDLK.",
+        ".KYYDYKYYYYYYYYYYKYYDDK.",
+        "..KYYK.YYYYYYYYYY.KYYK..",
+        "..KLLYYYYYYYYYYYYYYDDK..",
+        "..KLLYYYYYYYYYYYYYYDDK..",
+        "..KLYYYYYWWWWWWYYYYDDK..",
+        "..KLYKKYWWWWWWWWYKKDDK..",
+        "..KYYKKYWWWKKWWWYKKDDK..",
+        "..KYYYYYWWWKKWWWYYYDDK..",
+        "...KYYYYYWWKKWWYYYDDK...",
+        "..KKK.YYWWKWWKWWDD.KKK..",
+        ".KLLYKYYWWWWWWWWDDKYYLK.",
+        ".KLYYKYYWWWWWWWWDDKYYYK.",
+        ".KYYYKYYWWWWWWWWDDKYYYK.",
+        ".KPPPKYYWWWWWWWWDDKPPPK.",
+        "..KK.KKKK.WWWW.KKKK.KK..",
+        "....KYYYYKYYWWKYYDYK....",
+        "....KYPPYK....KYPPYK....",
+        "....KKKKKK....KKKKKK....",
         "........................"
     )
 
     fun monzaemon(pose: SpritePose): PixelSprite = when (pose) {
-        SpritePose.IDLE_1 -> PixelGrid24(monzaemonBase).shift(0, 1).toSprite(monzaemonPalette)
-        SpritePose.IDLE_2 -> PixelGrid24(monzaemonBase).shift(0, 2).toSprite(monzaemonPalette)
+        SpritePose.IDLE_1 -> PixelGrid24(monzaemonBase).toSprite(monzaemonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(monzaemonBase).shift(0, 1).toSprite(monzaemonPalette)
         SpritePose.HAPPY -> PixelGrid24(monzaemonBase).shift(0, -1).apply {
-            patch(6, 5, listOf(
-                ".RR......RR.",
-                "R..R....R..R"
+            fillRect(4, 8, 4, 4, 'Y')
+            fillRect(16, 8, 3, 4, 'Y')
+            patch(4, 9, listOf(
+                ".K.",
+                "K_K"
             ))
-            patch(1, 7, listOf("KPPK", "KYYK"))
-            patch(19, 7, listOf("KPPK", "KYYK"))
+            patch(16, 9, listOf(
+                ".K.",
+                "K_K"
+            ))
+            fillRect(3, 11, 2, 1, 'P')
+            fillRect(19, 11, 2, 1, 'P')
         }.toSprite(monzaemonPalette)
-        SpritePose.EAT -> PixelGrid24(monzaemonBase).shift(0, 1).apply {
-            patch(9, 9, listOf(
-                "KPPPPK",
-                ".KPPK."
+        SpritePose.EAT -> PixelGrid24(monzaemonBase).apply {
+            patch(8, 12, listOf(
+                "WKKKKKKW",
+                "WKMMMMKW",
+                "_WKPPKW_"
             ))
         }.toSprite(monzaemonPalette)
         SpritePose.ATTACK -> PixelGrid24(monzaemonBase).shift(-1, 0).apply {
-            patch(0, 9, listOf(
-                "PP.PP",
-                "PPPPP",
-                ".PPP."
+            fillRect(3, 9, 4, 3, 'Y')
+            fillRect(16, 9, 4, 3, 'Y')
+            patch(3, 9, listOf(
+                "KK__",
+                "_KK_"
+            ))
+            patch(16, 9, listOf(
+                "__KK",
+                "_KK_"
+            ))
+            patch(7, 11, listOf(
+                "WKKKKKKW",
+                "KWMMMMWK",
+                "KWMWWMWK",
+                "_WKKKKW_"
             ))
         }.toSprite(monzaemonPalette)
         SpritePose.SLEEP -> PixelGrid24(monzaemonBase).squashDown(12).apply {
-            patch(6, 7, listOf(
-                "YYYYYYYYYYYY",
-                "KKKYYYYYYKKK",
-                "YYYYYYYYYYYY"
-            ))
+            fillRect(4, 11, 4, 4, 'Y')
+            fillRect(16, 11, 4, 4, 'Y')
+            patch(4, 12, listOf("KKKK"))
+            patch(16, 12, listOf("KKKK"))
         }.toSprite(monzaemonPalette)
         SpritePose.SAD -> PixelGrid24(monzaemonBase).squashDown(12).apply {
-            patch(6, 7, listOf(
-                "YRYYYYYYYYRY",
-                "YUYYYYYYYYUY"
+            fillRect(4, 11, 4, 4, 'Y')
+            fillRect(16, 11, 4, 4, 'Y')
+            patch(4, 12, listOf(
+                "KKKK",
+                "_KK_"
             ))
+            patch(16, 12, listOf(
+                "KKKK",
+                "_KK_"
+            ))
+            set(5, 15, 'U')
+            set(5, 16, 'U')
+            set(6, 15, 'U')
+            set(17, 15, 'U')
+            set(17, 16, 'U')
+            patch(9, 16, listOf("KWKKWK"))
         }.toSprite(monzaemonPalette)
         SpritePose.SICK -> PixelGrid24(monzaemonBase).squashDown(12).apply {
-            patch(6, 6, listOf(
-                "KRK......KRK",
-                "YKY......YKY",
-                "KRK......KRK"
+            fillRect(3, 11, 5, 5, 'Y')
+            fillRect(16, 11, 5, 5, 'Y')
+            patch(4, 11, listOf(
+                "K__K",
+                "_KK_",
+                "_KK_",
+                "K__K"
+            ))
+            patch(16, 11, listOf(
+                "K__K",
+                "_KK_",
+                "_KK_",
+                "K__K"
             ))
         }.toSprite(monzaemonPalette)
     }

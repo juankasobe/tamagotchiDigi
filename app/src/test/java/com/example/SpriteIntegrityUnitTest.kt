@@ -3,6 +3,7 @@ package com.example
 import com.example.data.PetStateEntity
 import com.example.engine.CareEvolutionEngine
 import com.example.model.DigimonSpecies
+import com.example.model.RivalDigimon
 import com.example.sprites.RivalsAndItemSprites
 import com.example.sprites.SpritePose
 import com.example.sprites.SpriteRegistry
@@ -77,6 +78,51 @@ class SpriteIntegrityUnitTest {
             assertNotEquals("${species.name}: SICK must differ from IDLE_1", idle1, sick)
             assertNotEquals("${species.name}: SLEEP must differ from SAD", sleep, sad)
             assertNotEquals("${species.name}: SAD must differ from SICK", sad, sick)
+        }
+    }
+
+    @Test
+    fun allRivalsAndPoses_areExact24x24_withValidPalettesAndDistinctPoses() {
+        for (rival in RivalDigimon.entries) {
+            for (pose in SpritePose.entries) {
+                val sprite = RivalsAndItemSprites.rivalPose(rival, pose)
+                assertEquals("${rival.name} / ${pose.name} should have height 24", 24, sprite.height)
+                assertEquals("${rival.name} / ${pose.name} should have width 24", 24, sprite.width)
+
+                var opaquePixelCount = 0
+                sprite.rows.forEachIndexed { rowIndex, row ->
+                    assertEquals("${rival.name} / ${pose.name} row $rowIndex length mismatch", 24, row.length)
+                    row.forEachIndexed { colIndex, ch ->
+                        if (ch != '.' && ch != ' ') {
+                            opaquePixelCount++
+                            assertTrue(
+                                "${rival.name} / ${pose.name} unmapped char '$ch' at ($colIndex,$rowIndex)",
+                                sprite.palette.containsKey(ch)
+                            )
+                        }
+                    }
+                }
+                assertTrue("${rival.name} / ${pose.name} must contain visible pixels", opaquePixelCount >= 40)
+            }
+
+            val idle1 = RivalsAndItemSprites.rivalPose(rival, SpritePose.IDLE_1).rows
+            for (pose in SpritePose.entries.filter { it != SpritePose.IDLE_1 }) {
+                assertNotEquals(
+                    "${rival.name}: ${pose.name} must differ from IDLE_1",
+                    idle1,
+                    RivalsAndItemSprites.rivalPose(rival, pose).rows
+                )
+            }
+            assertEquals(
+                "${rival.name}: rival(attackPose = true) must return ATTACK pose",
+                RivalsAndItemSprites.rivalPose(rival, SpritePose.ATTACK).rows,
+                RivalsAndItemSprites.rival(rival, true).rows
+            )
+            assertEquals(
+                "${rival.name}: rival(attackPose = false) must return IDLE_1 pose",
+                idle1,
+                RivalsAndItemSprites.rival(rival, false).rows
+            )
         }
     }
 

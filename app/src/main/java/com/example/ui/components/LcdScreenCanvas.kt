@@ -805,10 +805,13 @@ private fun BattleSelectLcdOverlay(
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(modifier = Modifier.size(44.dp)) {
-                    val px = size.width / 16f
+                    val sprite = SpriteRegistry.getRivalSprite(rival, false)
+                    val px = size.width / maxOf(sprite.width, sprite.height).toFloat()
+                    val spriteW = px * sprite.width
+                    val spriteH = px * sprite.height
                     drawPixelSprite(
-                        sprite = SpriteRegistry.getRivalSprite(rival, false),
-                        topLeft = Offset.Zero,
+                        sprite = sprite,
+                        topLeft = Offset((size.width - spriteW) / 2f, (size.height - spriteH) / 2f),
                         pixelSize = px
                     )
                 }

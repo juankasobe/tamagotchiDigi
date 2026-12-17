@@ -5,390 +5,301 @@ import androidx.compose.ui.graphics.Color
 /**
  * Hand-crafted 24x24 high-detail retro color sprites for Greymon, Tyranomon, and Meramon
  * with all 8 distinct poses (IDLE_1, IDLE_2, HAPPY, EAT, ATTACK, SLEEP, SAD, SICK).
+ * ATTACK poses show posture/expression only; the game renders the fireball effect itself.
  */
 object DinoAndFlameChampionSprites24 {
 
     private val greymonPalette = mapOf(
-        'K' to Color(0xFF1A120E), // crisp outline
-        'B' to Color(0xFF8C532B), // brown skull helmet
-        'N' to Color(0xFF5A3116), // helmet dark shade
-        'W' to Color(0xFFFCF8EE), // ivory horns, teeth & claws
-        'O' to Color(0xFFF48C22), // vibrant orange scales
-        'H' to Color(0xFFFFC44D), // sunlit orange highlight
-        'D' to Color(0xFFC25510), // deep orange shadow
-        'T' to Color(0xFF1B5EAD), // iconic blue tiger stripes
-        'G' to Color(0xFF39DE6A), // fierce green eye
-        'R' to Color(0xFFD93025), // jaw interior
-        'Y' to Color(0xFFFFEE58), // Mega Flame core
-        'U' to Color(0xFF4FC3F7)  // sad teardrop
+        'K' to Color(0xFF150E0C),
+        'B' to Color(0xFF5C3A2A),
+        'N' to Color(0xFF3A2219),
+        'L' to Color(0xFF80543C),
+        'J' to Color(0xFFD9B98A),
+        'E' to Color(0xFFF01414),
+        'T' to Color(0xFFF88808),
+        'H' to Color(0xFFFFB040),
+        'D' to Color(0xFFC84808),
+        'S' to Color(0xFF0A4090),
+        'P' to Color(0xFF0868E8),
+        'C' to Color(0xFFC8C8C8),
+        'W' to Color(0xFFF8F8F8),
+        'U' to Color(0xFF4FC3F7)
     )
-
-    private val tyranomonPalette = mapOf(
-        'K' to Color(0xFF1A1112),
-        'R' to Color(0xFFD93628), // iconic scarlet scales
-        'L' to Color(0xFFFF6854), // bright crimson highlight
-        'D' to Color(0xFF941C16), // deep red shadow
-        'C' to Color(0xFFF6E6B8), // broad cream belly plates
-        'B' to Color(0xFFD6C08A), // belly plate shadow
-        'G' to Color(0xFF4CE062), // fierce emerald eye
-        'S' to Color(0xFF2E9E44), // emerald dorsal spikes
-        'W' to Color(0xFFFAFAFA), // sharp white fangs & claws
-        'Y' to Color(0xFFFFEE58), // Fire Breath core
-        'M' to Color(0xFF8C1414), // open mouth interior
-        'U' to Color(0xFF4FC3F7)  // sad teardrop
-    )
-
-    private val meramonPalette = mapOf(
-        'K' to Color(0xFF26100A),
-        'W' to Color(0xFFFFFFFF), // white-hot eye & core
-        'Y' to Color(0xFFFFF176), // bright yellow flame
-        'A' to Color(0xFFFFB300), // amber fire
-        'O' to Color(0xFFFF6D00), // blazing orange body
-        'R' to Color(0xFFD82B16), // deep crimson flame edge
-        'D' to Color(0xFF8C2512), // dimmed ember (sleep/sad)
-        'U' to Color(0xFF4FC3F7)  // sad teardrop
-    )
-
-    // ───────────────────────────── GREYMON (24x24) ──────────────────────
 
     private val greymonBase = listOf(
-        "..............K..K......",
-        ".............KWKKWK.....",
-        "......KKKKKK.KWWKWWK....",
-        "..K..KBBBBBBKKBWWBKK....",
-        ".KWKKBBBBBBBBBBBBBBK....",
-        ".KWWKBBBBWGBBNBBBBBK....",
-        "..KKKBBBBBGNBNBBBBK.....",
-        "...KBBBBBBNNNNBBOOK.....",
-        "...KHOWKOWOOOOOOTOK.....",
-        "....KKKKKKOOOOOOTOOK....",
-        ".....KHOOOOOOOOOOOOKK...",
-        "......KKKKTOOOOOOOTOOK..",
-        "....KKHOOOOOOOOOOOTODKK.",
-        "...KWWKHOOOOOTOOOOOTDDDK",
-        "....KKKDOOOOOTOOOOOTDDDK",
-        "......KDOOOOOOOOOOODDDKK",
-        "......KTOOOOOKKTOOOOK...",
-        ".....KHOOOOOK..KOOOOK...",
-        ".....KOOOOOOK..KTOOOK...",
-        "....KWHOOOOOK..KWHOOOK..",
-        "....KWWOOOOOK..KWWOOOK..",
-        "....KKKKKKKK...KKKKKKK..",
         "........................",
-        "........................"
-    )
-
-    private val greymonAttackRows = listOf(
-        ".............K..K.......",
-        "............KWKKWK......",
-        ".....KKKKKK.KWWKWWK.....",
-        ".K..KBBBBBBKKBWWBKK.....",
-        "KWKKBBBBBBBBBBBBBBK.....",
-        "KWWKBBBBWGBBNBBBBBK.....",
-        ".KKKBBBBBGNBNBBBBK......",
-        "..KBBBBBBNNNNBBOOK......",
-        ".KYWWRRROOOOOOOTOK......",
-        "..KYWRRROOOOOOOTOOK.....",
-        "....KOWKKOOOOOOOOKKK....",
-        "...KWWK..KKHOOOOOOTODKK.",
-        "..KWWOKKKHOOOOTOOOOOTDDK",
-        "...KKKDOOOOOOOTOOOOOTDDK",
-        "......KDOOOOOOOOOOODDDKK",
-        "......KTOOOOOKKTOOOOK...",
-        ".....KHOOOOOK..KOOOOK...",
-        "....KWHOOOOOK..KWHOOOK..",
-        "....KWWOOOOOK..KWWOOOK..",
-        "....KKKKKKKK...KKKKKKK..",
-        "........................",
-        "........................",
-        "........................",
-        "........................"
-    )
-
-    private val greymonSleepRows = listOf(
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "..............K..K......",
-        ".............KWKKWK.....",
-        "......KKKKKK.KWWKWWK....",
-        "..K..KBBBBBBKKBWWBKK....",
-        ".KWKKBBBBBBBBBBBBBBK....",
-        ".KWWKBBBBKKKBNBBBBBK....",
-        "..KKKBBBBNNNNBBOOKKKK...",
-        "...KHOOOOOOOOOOOOTOOKK..",
-        "....KKOOOOOOTOOOOOTODKK.",
-        ".....KDOOOOOTOOOOOTDDDDK",
-        ".....KDOOOOOOOOOOODDDDKK",
-        "....KWWOOOOOOKKWWOOOOOK.",
-        "....KKKKKKKKKKKKKKKKKK..",
-        "........................",
-        "........................",
-        "........................",
+        "..KBK........KBK........",
+        ".KBBKKKKKKKKKKBBK.......",
+        ".KBBK.KKKKKK.KBBK.......",
+        ".KBBBBBBBBBBBBBBBBK.....",
+        ".KBBLLBBBBBBBBBBBNNK....",
+        ".KBBBBBKEEKBBBBBBNNK....",
+        ".KBBBBBKEEKBBBBBNNNK....",
+        ".KBBBBBBBBBBBBBBNNNK....",
+        ".KJJJJJJJJJJJJNNK.......",
+        ".KJWJWJWKJKJKJNNK.......",
+        "....KHHTSSDDSDKK.KKTHTK.",
+        "....KTSTPTSTTDKKKKPTDKK.",
+        "....KTTSTHTTSTPKKTTSKK..",
+        "..KWWK.TSTHTTSTKTTDSKK..",
+        "..KWWK.TSTHTTSTKHDDDSK..",
+        "..KKKKKKDTTTSSTDDDTK....",
+        "...KKKKTTDTDTHTDKKK.....",
+        "......KKDDKDKKTTDK......",
+        ".....KKTTDDKKKTDDKK.....",
+        "....KCCCTDDKKTTTTTK.....",
+        "....KKKKKKKKKKKKKKK.....",
+        ".....KKKKKK.KKKKKK......",
         "........................"
     )
 
     fun greymon(pose: SpritePose): PixelSprite = when (pose) {
-        SpritePose.IDLE_1 -> PixelGrid24(greymonBase).shift(0, 1).toSprite(greymonPalette)
-        SpritePose.IDLE_2 -> PixelGrid24(greymonBase).shift(0, 2).toSprite(greymonPalette)
+        SpritePose.IDLE_1 -> PixelGrid24(greymonBase).toSprite(greymonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(greymonBase).shift(0, 1).toSprite(greymonPalette)
         SpritePose.HAPPY -> PixelGrid24(greymonBase).shift(0, -1).apply {
-            patch(8, 4, listOf(
-                "BKKB",
-                "KBBK"
-            ))
-            patch(4, 7, listOf(
-                "HOWRRRO",
-                ".KKKKKO"
-            ))
-            patch(2, 10, listOf(
-                "KWWK",
-                "KWWK"
+            fillRect(7, 5, 4, 3, 'B')
+            patch(7, 5, listOf(
+                ".KK.",
+                "K__K"
             ))
         }.toSprite(greymonPalette)
-        SpritePose.EAT -> PixelGrid24(greymonBase).shift(0, 1).apply {
-            patch(4, 9, listOf(
-                "HOWRRRO",
-                "KORRRRO",
-                ".KKKKKO"
+        SpritePose.EAT -> PixelGrid24(greymonBase).apply {
+            patch(1, 9, listOf(
+                "KJJJJJJJJJJJJNNK.......",
+                "KKKKKKKKKKKKKKKK.......",
+                "KJJWJWJWJWJWJNK........",
+                "KKKKKKKKKKKKKKK........"
             ))
         }.toSprite(greymonPalette)
-        SpritePose.ATTACK -> PixelGrid24(greymonAttackRows).shift(0, 1).toSprite(greymonPalette)
-        SpritePose.SLEEP -> PixelGrid24(greymonSleepRows).shift(0, 2).toSprite(greymonPalette)
+        SpritePose.ATTACK -> PixelGrid24(greymonBase).shift(-1, 0).apply {
+            fillRect(6, 5, 4, 3, 'B')
+            patch(6, 5, listOf(
+                "KKKK",
+                "_KEE",
+                "__KK"
+            ))
+            patch(0, 9, listOf(
+                "KJJWJWJWJWJWJNNK.......",
+                "KKKKKKKKKKKKKKKK.......",
+                "KJJWJWJWJWJWJNK........",
+                "KKKKKKKKKKKKKKK........"
+            ))
+        }.toSprite(greymonPalette)
+        SpritePose.SLEEP -> PixelGrid24(greymonBase).squashDown(12).apply {
+            fillRect(7, 8, 4, 3, 'B')
+            patch(7, 9, listOf("KKKK"))
+        }.toSprite(greymonPalette)
         SpritePose.SAD -> PixelGrid24(greymonBase).squashDown(12).apply {
-            patch(7, 6, listOf(
-                "BKKB",
-                "BGNB",
-                "BUUB"
-            ))
+            fillRect(7, 8, 4, 3, 'B')
+            patch(8, 8, listOf("EE"))
+            set(7, 10, 'U')
+            set(7, 11, 'U')
+            set(6, 11, 'U')
         }.toSprite(greymonPalette)
         SpritePose.SICK -> PixelGrid24(greymonBase).squashDown(12).apply {
-            patch(7, 6, listOf(
-                "KBK",
-                "BKB",
-                "KBK"
+            fillRect(7, 8, 4, 3, 'B')
+            patch(7, 8, listOf(
+                "K_K",
+                "_K_",
+                "K_K"
             ))
         }.toSprite(greymonPalette)
     }
 
-    // ──────────────────────────── TYRANOMON (24x24) ─────────────────────
+    private val tyranomonPalette = mapOf(
+        'K' to Color(0xFF242424),
+        'R' to Color(0xFFC83828),
+        'H' to Color(0xFFDE5A3C),
+        'D' to Color(0xFF8E2B1B),
+        'G' to Color(0xFF306C23),
+        'L' to Color(0xFF4F9A33),
+        'B' to Color(0xFFB8B8B8),
+        'M' to Color(0xFF7A7E86),
+        'S' to Color(0xFF484858),
+        'E' to Color(0xFF4898B8),
+        'C' to Color(0xFF9ED8F0),
+        'W' to Color(0xFFF8F8F8),
+        'U' to Color(0xFF4FC3F7)
+    )
 
     private val tyranomonBase = listOf(
         "........................",
-        ".......KKKKKKKK.K.......",
-        ".....KKLLRRRRRRKSK......",
-        "....KLLLRRRRRRRKSSK.....",
-        "...KLLLRWGRRRRRRKSK.....",
-        "..KLLRRRGGKRRRRRKK......",
-        "..KRRRRRRRRRRRRKSK......",
-        "..KRRWRRWRRWRRRKSSK.....",
-        "...KKKKKKKKKRRRKSK......",
-        ".........KKCRRRKK.......",
-        "......KKKCCCRRRKSK......",
-        "....KKRRCCCCRRRRKSSK....",
-        "...KWWKCCCCCRRRRRKDK....",
-        "....KKKCBCCCRRRRRRDDK...",
-        "......KCCBCCRRRRRRDDDK..",
-        "......KCCCCCRRRRRDDDDK..",
-        "......KRRRRRKKRRRRDDK...",
-        ".....KLRRRRKK.KRRRRK....",
-        ".....KRRRRRK..KRRRRK....",
-        "....KWRRRRRK..KWRRRK....",
-        "....KWWRRRRK..KWWRRK....",
-        "....KKKKKKKK..KKKKKK....",
-        "........................",
-        "........................"
-    )
-
-    private val tyranomonSleepRows = listOf(
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        ".......KKKKKKKK.K.......",
-        ".....KKLLRRRRRRKSK......",
-        "....KLLLRRRRRRRKSSK.....",
-        "...KLLLRKKKRRRRRKSK.....",
-        "..KLLRRRRRRRRRRRKKK.....",
-        "..KRRRRRRRRRRRRRRKSK....",
-        "...KKKCCCCCRRRRRRRKDK...",
-        ".....KCBCCCRRRRRRRDDDK..",
-        ".....KCCCCCRRRRRRDDDDK..",
-        ".....KRRRRRRRRRRRDDDKK..",
-        "....KWWRRRRRKKWWRRRRRK..",
-        "....KKKKKKKKKKKKKKKKKK..",
-        "........................",
-        "........................",
-        "........................",
+        ".....KKKGGGK............",
+        "....KRRRRGGGK...........",
+        "...KRRRRRRLGK...........",
+        ".KKRRRESRRRGGK..........",
+        ".RRRRRRRRRDLGK..........",
+        ".RRRRRRRRRSGGKK.........",
+        ".RRRRRRRRSSKGGGK........",
+        ".KKKKKKRRRRSGGKK........",
+        ".....KRRRRSSKGGGK.......",
+        "....KBHRRRSSSLGGK.......",
+        "...KBBBBRRRSSSGGK.......",
+        "...KBBBBBRRRSRKGGK......",
+        "...KBBBRRRRRRRSLGKK.....",
+        "...KBBBRRRRRRRSSGGGK....",
+        "....KBBBBBKRRRSSRLGKK...",
+        "....KBBBBBKRRSSSRRGGGK..",
+        ".....KBBBBKRRRSRRRRLGRK.",
+        "......KKBBBRRRRRRRRRRRK.",
+        ".......KRRKKRRRKRRRRRK..",
+        "......KRRRKKRRRKKKKKK...",
+        ".......KKK.KBBRK........",
+        "............KKK.........",
         "........................"
     )
 
     fun tyranomon(pose: SpritePose): PixelSprite = when (pose) {
-        SpritePose.IDLE_1 -> PixelGrid24(tyranomonBase).shift(0, 1).toSprite(tyranomonPalette)
-        SpritePose.IDLE_2 -> PixelGrid24(tyranomonBase).shift(0, 2).toSprite(tyranomonPalette)
+        SpritePose.IDLE_1 -> PixelGrid24(tyranomonBase).toSprite(tyranomonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(tyranomonBase).shift(0, 1).toSprite(tyranomonPalette)
         SpritePose.HAPPY -> PixelGrid24(tyranomonBase).shift(0, -1).apply {
-            patch(7, 3, listOf(
-                "RKKR",
-                "KRRK"
-            ))
-            patch(3, 6, listOf(
-                "RRWMMMMMW",
-                ".KKMMMMMK"
+            fillRect(6, 2, 4, 3, 'R')
+            patch(6, 2, listOf(
+                ".KK.",
+                "K__K"
             ))
         }.toSprite(tyranomonPalette)
-        SpritePose.EAT -> PixelGrid24(tyranomonBase).shift(0, 1).apply {
-            patch(2, 6, listOf(
-                "KRRWMMMMMM",
-                "KRRMMMMMMM",
-                ".KKWMMMMWK"
+        SpritePose.EAT -> PixelGrid24(tyranomonBase).apply {
+            patch(1, 8, listOf(
+                "KKKKKKK",
+                "RWKWKRR",
+                "RRRRRRK"
             ))
         }.toSprite(tyranomonPalette)
         SpritePose.ATTACK -> PixelGrid24(tyranomonBase).shift(-1, 0).apply {
-            patch(1, 5, listOf(
-                "KYYWMMMMMM",
-                "KYYWMMMMMM",
-                ".KKYMMMMMK"
+            fillRect(5, 3, 4, 3, 'R')
+            patch(5, 3, listOf(
+                "KKKK",
+                "CEER",
+                "KKKK"
+            ))
+            patch(0, 8, listOf(
+                "KRRRRRRK.",
+                "KWKWKWKW.",
+                "KRRRRRRK."
             ))
         }.toSprite(tyranomonPalette)
-        SpritePose.SLEEP -> PixelGrid24(tyranomonSleepRows).shift(0, 2).toSprite(tyranomonPalette)
-        SpritePose.SAD -> PixelGrid24(tyranomonBase).squashDown(11).apply {
-            patch(7, 5, listOf(
-                "RKKR",
-                "RGGR",
-                "RUUR"
-            ))
+        SpritePose.SLEEP -> PixelGrid24(tyranomonBase).squashDown(12).apply {
+            fillRect(6, 6, 4, 3, 'R')
+            patch(7, 6, listOf("KK"))
         }.toSprite(tyranomonPalette)
-        SpritePose.SICK -> PixelGrid24(tyranomonBase).squashDown(11).apply {
-            patch(7, 5, listOf(
-                "KRK",
-                "RKR",
-                "KRK"
+        SpritePose.SAD -> PixelGrid24(tyranomonBase).squashDown(12).apply {
+            fillRect(6, 6, 4, 3, 'R')
+            patch(7, 6, listOf("CE"))
+            set(6, 8, 'U')
+            set(6, 9, 'U')
+            set(5, 9, 'U')
+        }.toSprite(tyranomonPalette)
+        SpritePose.SICK -> PixelGrid24(tyranomonBase).squashDown(12).apply {
+            fillRect(6, 6, 4, 3, 'R')
+            patch(6, 6, listOf(
+                "K_K",
+                "_K_",
+                "K_K"
             ))
         }.toSprite(tyranomonPalette)
     }
 
-    // ───────────────────────────── MERAMON (24x24) ──────────────────────
-
-    private val meramonBase = listOf(
-        ".........Y....Y.........",
-        ".......Y.AY..YA.Y.......",
-        "......YAAYYWWYYAAY......",
-        ".....YAOYYYYYYYYOAY.....",
-        ".....KROOYYYYYYOORK.....",
-        "....KROOWWAAAWWOORK.....",
-        "....KROOAAAAAAAAORK.....",
-        ".....KROOAAYYAAORK......",
-        "..Y..KKROOAAAAOORK..Y...",
-        ".YAYKOOORAAYYAAROOOYAY..",
-        "YAAKOAOORAYWWYAROOAOAAY.",
-        "KOOKROOORAAYYAAROOORKOOK",
-        "KRRKROOOORAAAAROOOORKRRK",
-        ".KK.KROOOORRRROOOORK.KK.",
-        ".....KROOOAAAAOOORK.....",
-        ".....KROOOKKKKOOORK.....",
-        ".....KROOK....KOORK.....",
-        "....KROOK......KOORK....",
-        "....KRRRK......KRRRK....",
-        "...KRRRRK......KRRRRK...",
-        "...KRRRRK......KRRRRK...",
-        "...KKKKK........KKKKK...",
-        "........................",
-        "........................"
+    private val meramonPalette = mapOf(
+        'K' to Color(0xFF0A0503),
+        'O' to Color(0xFFF85808),
+        'A' to Color(0xFFF8A028),
+        'H' to Color(0xFFFFC858),
+        'R' to Color(0xFFC80808),
+        'D' to Color(0xFFA82808),
+        'W' to Color(0xFFFFFFFF),
+        'U' to Color(0xFF4FC3F7)
     )
 
-    private val meramonSleepRows = listOf(
+    private val meramonBase = listOf(
         "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
-        ".........A..A...........",
-        ".......AAOOOOAA.........",
-        "......KROOOOOORK........",
-        ".....KROODDDDDORK.......",
-        "....KROOKKKDDKKKORK.....",
-        "....KROODDDDDDDDORK.....",
-        "....KRRDDDDDDDDDRRK.....",
-        ".....KRRDDDDDDDRRK......",
-        "......KRRRRRRRRRK.......",
-        ".......KKKKKKKKK........",
-        "........................",
-        "........................",
-        "........................",
-        "........................",
+        ".......KKKKKKKK.........",
+        ".......KKOKOKRKK........",
+        ".......KKROOAAAKK.......",
+        "......KOORROOAAKK.......",
+        "......KKORROOAAKK.......",
+        ".......KKOOOOAKK........",
+        ".....KKKKKOOROOKK.......",
+        "....KKOOOOROROOAAK......",
+        "....KKRRROOOOAAOAKK.....",
+        "..KKKORRROOOOAAORKKK....",
+        ".KKKKOOOOOOROAOROAKKK...",
+        ".KKKKOOOKRRROOOKOOKOKK..",
+        ".KKORROKKKRRROKKROAOKK..",
+        "..KOOROKKROOOOKKRRAKK...",
+        "...KOOOOKOOOOOAKOOAKK...",
+        "....KOOKROORROAKOOOK....",
+        ".....KKKOOOKROOAKKK.....",
+        "......KRROOKROOAKK......",
+        "......KRRROKOOROKK......",
+        ".....KKROOKKKOROOKK.....",
+        ".....KKKKKKKKKKKKKK.....",
+        "......KKKKK.KKKKKK......",
         "........................"
     )
 
     fun meramon(pose: SpritePose): PixelSprite = when (pose) {
-        SpritePose.IDLE_1 -> PixelGrid24(meramonBase).shift(0, 1).toSprite(meramonPalette)
-        SpritePose.IDLE_2 -> PixelGrid24(meramonBase).shift(0, 0).apply {
-            // Animated dancing flames at crown
-            patch(7, 0, listOf(
-                "Y..Y..Y..Y",
-                ".AAYYYYAA."
-            ))
-        }.toSprite(meramonPalette)
+        SpritePose.IDLE_1 -> PixelGrid24(meramonBase).toSprite(meramonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(meramonBase).shift(0, 1).toSprite(meramonPalette)
         SpritePose.HAPPY -> PixelGrid24(meramonBase).shift(0, -1).apply {
-            patch(7, 4, listOf(
-                ".YY....YY.",
-                "Y..Y..Y..Y"
+            patch(8, 2, listOf(
+                ".K.",
+                "K_K"
             ))
-            patch(0, 6, listOf(
-                "YAY",
-                "KAK",
-                "KOK"
-            ))
-            patch(21, 6, listOf(
-                "YAY",
-                "KAK",
-                "KOK"
+            patch(12, 2, listOf(
+                ".K.",
+                "K_K"
             ))
         }.toSprite(meramonPalette)
-        SpritePose.EAT -> PixelGrid24(meramonBase).shift(0, 1).apply {
-            patch(9, 7, listOf(
-                "KWWWWK",
-                "KYYYYK"
+        SpritePose.EAT -> PixelGrid24(meramonBase).apply {
+            patch(9, 4, listOf(
+                "KKKKK",
+                "KHRHK",
+                "KKKKK"
             ))
         }.toSprite(meramonPalette)
         SpritePose.ATTACK -> PixelGrid24(meramonBase).shift(-1, 0).apply {
-            patch(0, 8, listOf(
-                "YYWWYY",
-                "YWWWWY",
-                "YYWWYY"
+            fillRect(7, 3, 3, 2, 'A')
+            patch(7, 3, listOf(
+                "WW_",
+                "_WW"
             ))
+            fillRect(12, 3, 3, 2, 'A')
+            patch(12, 3, listOf(
+                "_WW",
+                "WW_"
+            ))
+        }.toSprite(meramonPalette)
+        SpritePose.SLEEP -> PixelGrid24(meramonBase).squashDown(12).apply {
+            fillRect(9, 4, 5, 2, 'R')
             patch(8, 5, listOf(
-                "WWAAWW",
-                "KYYYYK"
+                ".K.",
+                "K_K"
+            ))
+            patch(12, 5, listOf(
+                ".K.",
+                "K_K"
             ))
         }.toSprite(meramonPalette)
-        SpritePose.SLEEP -> PixelGrid24(meramonSleepRows).shift(0, 2).toSprite(meramonPalette)
-        SpritePose.SAD -> PixelGrid24(meramonBase).squashDown(11).apply {
-            // Dimmed top flame & blue tear drops
-            patch(6, 2, listOf(
-                "..DDDDDDDD..",
-                ".DDOOOOOODD."
-            ))
-            patch(7, 7, listOf(
-                "KWWAAWWK",
-                "KUUAAUUK"
-            ))
+        SpritePose.SAD -> PixelGrid24(meramonBase).squashDown(12).apply {
+            fillRect(8, 5, 2, 2, 'W')
+            fillRect(12, 5, 2, 2, 'W')
+            set(8, 8, 'U')
+            set(8, 9, 'U')
+            set(7, 9, 'U')
+            set(14, 8, 'U')
+            set(14, 9, 'U')
         }.toSprite(meramonPalette)
-        SpritePose.SICK -> PixelGrid24(meramonBase).squashDown(11).apply {
-            patch(7, 6, listOf(
-                "KWKAAKWK",
-                "DKDAAKDK",
-                "KWKAAKWK"
+        SpritePose.SICK -> PixelGrid24(meramonBase).squashDown(12).apply {
+            patch(8, 5, listOf(
+                "K_K",
+                "_K_",
+                "K_K"
+            ))
+            patch(12, 5, listOf(
+                "K_K",
+                "_K_",
+                "K_K"
             ))
         }.toSprite(meramonPalette)
     }
