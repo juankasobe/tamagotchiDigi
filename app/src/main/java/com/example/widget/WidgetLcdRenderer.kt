@@ -20,8 +20,8 @@ import com.example.sprites.SpriteRegistry
  */
 object WidgetLcdRenderer {
 
-    fun renderLcdBitmap(pet: PetStateEntity, widthPx: Int = 240, heightPx: Int = 200): Bitmap {
-        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+    fun renderLcdBitmap(pet: PetStateEntity, widthPx: Int = 192, heightPx: Int = 160): Bitmap {
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.RGB_565)
         val canvas = Canvas(bitmap)
         val paint = Paint(0).apply {
             isAntiAlias = false
@@ -76,43 +76,55 @@ object WidgetLcdRenderer {
         paint.color = if (isNight) 0xFF2C221E.toInt() else 0xFF7B5738.toInt()
         canvas.drawRect(0f, groundY + heightPx * 0.18f, widthPx.toFloat(), heightPx.toFloat(), paint)
 
-        // 3. Digimon 16x16 pixel-art sprite
-        val pixelSize = (minOf(widthPx, heightPx) / 21f).coerceAtLeast(5f)
-        val spriteDim = pixelSize * 16f
-        val pose = when {
-            pet.isSleeping -> SpritePose.SLEEP
-            pet.isSick -> SpritePose.SICK
-            pet.pendingEvolution -> SpritePose.HAPPY
-            else -> SpritePose.IDLE_1
-        }
+        // 3. Digimon 24x24 pixel-art sprite (dynamically scaled)
+        val pose = CareEvolutionEngine.resolveHomePose(pet, animTick = 0)
         val sprite = SpriteRegistry.getSpeciesSprite(species, pose)
+        val targetSpriteDim = minOf(widthPx, heightPx) * 0.74f
+        val spritePx = (targetSpriteDim / maxOf(sprite.width, sprite.height).toFloat()).coerceAtLeast(3f)
+        val spriteW = spritePx * sprite.width
+        val spriteH = spritePx * sprite.height
+        val fxPx = (targetSpriteDim / 16f).coerceAtLeast(3.5f)
+
         val centerX = if (pet.poopCount > 0) widthPx * 0.42f else widthPx * 0.50f
-        val originX = centerX - spriteDim / 2f
-        val originY = heightPx * 0.80f - spriteDim
+        val originX = centerX - spriteW / 2f
+        val originY = heightPx * 0.82f - spriteH
 
         // Shadow
         paint.color = 0x44000000
         canvas.drawRect(
-            centerX - spriteDim * 0.34f,
-            heightPx * 0.78f,
-            centerX + spriteDim * 0.34f,
-            heightPx * 0.78f + pixelSize,
+            centerX - spriteW * 0.34f,
+            heightPx * 0.79f,
+            centerX + spriteW * 0.34f,
+            heightPx * 0.79f + fxPx,
             paint
         )
 
         // Evolution sparkles if ready
         if (pet.pendingEvolution) {
             paint.color = 0xFFFFEE58.toInt()
-            canvas.drawRect(originX - pixelSize, originY + pixelSize * 2, originX, originY + pixelSize * 3, paint)
-            canvas.drawRect(originX + spriteDim + 2f, originY + pixelSize, originX + spriteDim + pixelSize + 2f, originY + pixelSize * 2, paint)
-            canvas.drawRect(centerX, originY - pixelSize * 1.4f, centerX + pixelSize, originY - pixelSize * 0.4f, paint)
+            canvas.drawRect(originX - fxPx, originY + fxPx * 2, originX, originY + fxPx * 3, paint)
+            canvas.drawRect(originX + spriteW + 2f, originY + fxPx, originX + spriteW + fxPx + 2f, originY + fxPx * 2, paint)
+            canvas.drawRect(centerX, originY - fxPx * 1.4f, centerX + fxPx, originY - fxPx * 0.4f, paint)
         }
 
-        drawSpriteOnCanvas(canvas, sprite, originX, originY, pixelSize, paint)
+        drawSpriteOnCanvas(canvas, sprite, originX, originY, spritePx, paint)
+
+        // Sad cloud icon when stats are critically low
+        if (pose == SpritePose.SAD) {
+            val cloudPx = fxPx * 0.65f
+            drawSpriteOnCanvas(
+                canvas,
+                RivalsAndItemSprites.sadCloudFrame1,
+                originX + spriteW * 0.74f,
+                originY - cloudPx * 2.5f,
+                cloudPx,
+                paint
+            )
+        }
 
         // 4. Poop icons if present
         if (pet.poopCount > 0 && species != DigimonSpecies.DIGITAMA) {
-            val poopPx = pixelSize * 0.62f
+            val poopPx = fxPx * 0.62f
             for (i in 0 until pet.poopCount.coerceAtMost(3)) {
                 val px = widthPx * 0.74f - (i % 2) * (poopPx * 5.5f)
                 val py = heightPx * 0.80f - poopPx * 8f - (i / 2) * (poopPx * 6.5f)
@@ -122,11 +134,11 @@ object WidgetLcdRenderer {
 
         // 5. Sickness skull
         if (pet.isSick) {
-            val skullPx = pixelSize * 0.60f
+            val skullPx = fxPx * 0.60f
             drawSpriteOnCanvas(
                 canvas,
                 RivalsAndItemSprites.skullSprite,
-                originX + spriteDim * 0.78f,
+                originX + spriteW * 0.78f,
                 originY - skullPx * 2f,
                 skullPx,
                 paint
@@ -135,8 +147,8 @@ object WidgetLcdRenderer {
 
         // 6. Sleeping pixel Z
         if (isNight && pet.isSleeping) {
-            val zU = pixelSize * 0.55f
-            val zx = originX + spriteDim * 0.78f
+            val zU = fxPx * 0.55f
+            val zx = originX + spriteW * 0.78f
             val zy = originY - zU
             paint.color = 0xFF90CAF9.toInt()
             canvas.drawRect(zx, zy, zx + zU * 3f, zy + zU, paint)
@@ -150,12 +162,12 @@ object WidgetLcdRenderer {
         var gx = 0f
         while (gx < widthPx) {
             canvas.drawRect(gx, 0f, gx + 1f, heightPx.toFloat(), paint)
-            gx += pixelSize
+            gx += fxPx
         }
         var gy = 0f
         while (gy < heightPx) {
             canvas.drawRect(0f, gy, widthPx.toFloat(), gy + 1f, paint)
-            gy += pixelSize
+            gy += fxPx
         }
 
         return bitmap

@@ -227,51 +227,67 @@ private fun DrawScope.drawPixelCloud(origin: Offset, unit: Float) {
 
 private fun DrawScope.drawHomeScene(state: DigiPetUiState, isNight: Boolean) {
     val pet = state.pet ?: return
-    val pixelSize = (minOf(size.width, size.height) / 28f).coerceAtLeast(4f)
-    val spriteDim = pixelSize * 16f
-
-    val pose = state.overridePose ?: when {
-        pet.isSleeping -> SpritePose.SLEEP
-        pet.isSick -> SpritePose.SICK
-        state.species == DigimonSpecies.DIGITAMA && pet.pendingEvolution -> {
-            if (state.animTick % 2 == 0) SpritePose.HAPPY else SpritePose.IDLE_2
-        }
-        state.animTick % 2 == 0 -> SpritePose.IDLE_1
-        else -> SpritePose.IDLE_2
-    }
-
+    val pose = com.example.engine.CareEvolutionEngine.resolveHomePose(pet, state.animTick, state.overridePose)
     val sprite = SpriteRegistry.getSpeciesSprite(state.species, pose)
+
+    val targetSpriteDim = minOf(size.width, size.height) * 0.58f
+    val spritePx = (targetSpriteDim / maxOf(sprite.width, sprite.height).toFloat()).coerceAtLeast(3f)
+    val spriteW = spritePx * sprite.width
+    val spriteH = spritePx * sprite.height
+    val fxPx = (targetSpriteDim / 16f).coerceAtLeast(3.5f)
+
     val centerX = size.width * state.petXNormalized
-    val bounceY = if (pose == SpritePose.HAPPY) -pixelSize * 1.5f else 0f
+    val bounceY = if (pose == SpritePose.HAPPY) -fxPx * 1.4f else 0f
     val topLeft = Offset(
-        x = centerX - spriteDim / 2f,
-        y = size.height * 0.78f - spriteDim + bounceY
+        x = centerX - spriteW / 2f,
+        y = size.height * 0.78f - spriteH + bounceY
     )
 
     // Soft pixel ground shadow
     drawRect(
         color = Color(0x44000000),
-        topLeft = Offset(centerX - spriteDim * 0.34f, size.height * 0.77f),
-        size = Size(spriteDim * 0.68f, pixelSize * 0.9f)
+        topLeft = Offset(centerX - spriteW * 0.34f, size.height * 0.77f),
+        size = Size(spriteW * 0.68f, fxPx * 0.85f)
     )
 
     // Evolution sparkle halo if ready
     if (pet.pendingEvolution) {
         val sparkleColor = if (state.animTick % 2 == 0) Color(0xFFFFEE58) else Color(0xFFFFB74D)
-        drawRect(sparkleColor, Offset(topLeft.x - pixelSize, topLeft.y + pixelSize * 2), Size(pixelSize, pixelSize))
-        drawRect(sparkleColor, Offset(topLeft.x + spriteDim + pixelSize * 0.4f, topLeft.y + pixelSize), Size(pixelSize, pixelSize))
-        drawRect(sparkleColor, Offset(centerX, topLeft.y - pixelSize * 1.5f), Size(pixelSize, pixelSize))
+        drawRect(sparkleColor, Offset(topLeft.x - fxPx, topLeft.y + fxPx * 2), Size(fxPx, fxPx))
+        drawRect(sparkleColor, Offset(topLeft.x + spriteW + fxPx * 0.4f, topLeft.y + fxPx), Size(fxPx, fxPx))
+        drawRect(sparkleColor, Offset(centerX, topLeft.y - fxPx * 1.5f), Size(fxPx, fxPx))
     }
 
     drawPixelSprite(
         sprite = sprite,
         topLeft = topLeft,
-        pixelSize = pixelSize,
+        pixelSize = spritePx,
         flipX = state.facingRight
     )
 
+    // Emotion FX: Happy heart & sparkle
+    if (pose == SpritePose.HAPPY && state.species != DigimonSpecies.DIGITAMA) {
+        val bob = if (state.animTick % 2 == 0) 0f else -fxPx
+        val fx = if (state.animTick % 2 == 0) RivalsAndItemSprites.happyHeart else RivalsAndItemSprites.happySparkle
+        drawPixelSprite(
+            sprite = fx,
+            topLeft = Offset(topLeft.x + spriteW * 0.82f, topLeft.y - fxPx * 2.5f + bob),
+            pixelSize = fxPx * 0.65f
+        )
+    }
+
+    // Emotion FX: Sad animated rain cloud when stats are critically low
+    if (pose == SpritePose.SAD) {
+        val cloud = if (state.animTick % 2 == 0) RivalsAndItemSprites.sadCloudFrame1 else RivalsAndItemSprites.sadCloudFrame2
+        drawPixelSprite(
+            sprite = cloud,
+            topLeft = Offset(topLeft.x + spriteW * 0.72f, topLeft.y - fxPx * 3.5f),
+            pixelSize = fxPx * 0.7f
+        )
+    }
+
     // Draw poop piles neatly on the right side of the grass
-    val poopPixel = pixelSize * 0.68f
+    val poopPixel = fxPx * 0.68f
     val poopSprite = if (state.animTick % 2 == 0) RivalsAndItemSprites.poopFrame1 else RivalsAndItemSprites.poopFrame2
     for (i in 0 until pet.poopCount.coerceAtMost(4)) {
         val px = size.width * 0.80f - (i % 2) * (poopPixel * 9f)
@@ -281,11 +297,11 @@ private fun DrawScope.drawHomeScene(state: DigiPetUiState, isNight: Boolean) {
 
     // Draw sickness skull badge floating above right
     if (pet.isSick) {
-        val skullPx = pixelSize * 0.65f
+        val skullPx = fxPx * 0.65f
         val bob = if (state.animTick % 2 == 0) 0f else -skullPx
         drawPixelSprite(
             sprite = RivalsAndItemSprites.skullSprite,
-            topLeft = Offset(topLeft.x + spriteDim * 0.85f, topLeft.y - skullPx * 4f + bob),
+            topLeft = Offset(topLeft.x + spriteW * 0.85f, topLeft.y - skullPx * 4f + bob),
             pixelSize = skullPx
         )
     }
@@ -293,10 +309,10 @@ private fun DrawScope.drawHomeScene(state: DigiPetUiState, isNight: Boolean) {
     // Draw pixel Zzz when sleeping
     if (isNight && pet.isSleeping) {
         val zColor = Color(0xFF90CAF9)
-        val zUnit = pixelSize * 0.55f
+        val zUnit = fxPx * 0.55f
         val offsetTick = (state.animTick % 3) * zUnit
-        drawPixelZ(Offset(topLeft.x + spriteDim * 0.8f, topLeft.y - offsetTick), zUnit, zColor)
-        drawPixelZ(Offset(topLeft.x + spriteDim * 1.05f, topLeft.y - zUnit * 4f - offsetTick), zUnit * 0.8f, zColor)
+        drawPixelZ(Offset(topLeft.x + spriteW * 0.8f, topLeft.y - offsetTick), zUnit, zColor)
+        drawPixelZ(Offset(topLeft.x + spriteW * 1.05f, topLeft.y - zUnit * 4f - offsetTick), zUnit * 0.8f, zColor)
     }
 }
 
@@ -308,14 +324,16 @@ private fun DrawScope.drawPixelZ(origin: Offset, u: Float, color: Color) {
 }
 
 private fun DrawScope.drawEatingScene(state: DigiPetUiState) {
-    val pixelSize = (minOf(size.width, size.height) / 28f).coerceAtLeast(4f)
-    val spriteDim = pixelSize * 16f
     val pose = state.overridePose ?: SpritePose.EAT
     val petSprite = SpriteRegistry.getSpeciesSprite(state.species, pose)
+    val targetSpriteDim = minOf(size.width, size.height) * 0.58f
+    val spritePx = (targetSpriteDim / maxOf(petSprite.width, petSprite.height).toFloat()).coerceAtLeast(3f)
+    val spriteH = spritePx * petSprite.height
+    val fxPx = (targetSpriteDim / 16f).coerceAtLeast(3.5f)
 
     // Pet on right facing left toward food
-    val petOrigin = Offset(size.width * 0.50f, size.height * 0.78f - spriteDim)
-    drawPixelSprite(petSprite, petOrigin, pixelSize, flipX = false)
+    val petOrigin = Offset(size.width * 0.48f, size.height * 0.78f - spriteH)
+    drawPixelSprite(petSprite, petOrigin, spritePx, flipX = false)
 
     // Food on left
     val foodSprite = if (state.eatIsProtein) {
@@ -327,8 +345,8 @@ private fun DrawScope.drawEatingScene(state: DigiPetUiState) {
             else -> RivalsAndItemSprites.meatBone
         }
     }
-    val foodPx = pixelSize * 0.9f
-    val foodOrigin = Offset(size.width * 0.18f, size.height * 0.76f - foodPx * 8f)
+    val foodPx = fxPx * 0.9f
+    val foodOrigin = Offset(size.width * 0.16f, size.height * 0.76f - foodPx * 8f)
     drawPixelSprite(foodSprite, foodOrigin, foodPx)
 }
 
@@ -365,89 +383,101 @@ private fun DrawScope.drawHealingScene(state: DigiPetUiState) {
 
 private fun DrawScope.drawEvolutionScene(state: DigiPetUiState) {
     val anim = state.evolutionAnim ?: return
-    val pixelSize = (minOf(size.width, size.height) / 26f).coerceAtLeast(4f)
-    val spriteDim = pixelSize * 16f
-    val topLeft = Offset((size.width - spriteDim) / 2f, size.height * 0.76f - spriteDim)
+    val showNew = anim.finished || (anim.step >= 6 && anim.step % 2 == 0)
+    val displaySpecies = if (showNew) anim.toSpecies else anim.fromSpecies
+    val pose = if (anim.finished) SpritePose.HAPPY else SpritePose.IDLE_1
+    val sprite = SpriteRegistry.getSpeciesSprite(displaySpecies, pose)
+
+    val targetSpriteDim = minOf(size.width, size.height) * 0.62f
+    val spritePx = (targetSpriteDim / maxOf(sprite.width, sprite.height).toFloat()).coerceAtLeast(3f)
+    val spriteW = spritePx * sprite.width
+    val spriteH = spritePx * sprite.height
+    val topLeft = Offset((size.width - spriteW) / 2f, size.height * 0.76f - spriteH)
 
     // Radiant background flash
     if (!anim.finished && anim.step % 2 == 1) {
         drawRect(Color(0x55FFF9C4), Offset.Zero, size)
     }
 
-    val showNew = anim.finished || (anim.step >= 6 && anim.step % 2 == 0)
-    val displaySpecies = if (showNew) anim.toSpecies else anim.fromSpecies
-    val pose = if (anim.finished) SpritePose.HAPPY else SpritePose.IDLE_1
-    val sprite = SpriteRegistry.getSpeciesSprite(displaySpecies, pose)
-
     val silhouette = if (!anim.finished && anim.step % 2 == 1) Color(0xFFFFF59D) else null
-    drawPixelSprite(sprite, topLeft, pixelSize, silhouetteColor = silhouette)
+    drawPixelSprite(sprite, topLeft, spritePx, silhouetteColor = silhouette)
 }
 
 private fun DrawScope.drawTrainingScene(state: DigiPetUiState) {
     val t = state.training
-    val px = (minOf(size.width, size.height) / 30f).coerceAtLeast(3.5f)
-    val spriteDim = px * 16f
     val groundY = size.height * 0.74f
 
     // Player Digimon on right facing left
     val petPose = when (t.phase) {
         TrainingPhase.FIRING -> SpritePose.ATTACK
-        TrainingPhase.RESULT -> if (t.hits >= 3) SpritePose.HAPPY else SpritePose.SICK
+        TrainingPhase.RESULT -> if (t.hits >= 3) SpritePose.HAPPY else SpritePose.SAD
         else -> if (state.animTick % 2 == 0) SpritePose.IDLE_1 else SpritePose.IDLE_2
     }
     val petSprite = SpriteRegistry.getSpeciesSprite(state.species, petPose)
-    val petOrigin = Offset(size.width * 0.60f, groundY - spriteDim)
-    drawPixelSprite(petSprite, petOrigin, px, flipX = false)
+    val targetSpriteDim = minOf(size.width, size.height) * 0.54f
+    val spritePx = (targetSpriteDim / maxOf(petSprite.width, petSprite.height).toFloat()).coerceAtLeast(3f)
+    val spriteH = spritePx * petSprite.height
+    val fxPx = (targetSpriteDim / 16f).coerceAtLeast(3.5f)
+
+    val petOrigin = Offset(size.width * 0.58f, groundY - spriteH)
+    drawPixelSprite(petSprite, petOrigin, spritePx, flipX = false)
 
     // Digital brick target wall on left (shrinks as blocks break)
     if (t.wallBlocksLeft > 0) {
-        val wallPx = px * 1.15f
+        val wallPx = fxPx * 1.15f
         val wallOrigin = Offset(size.width * 0.12f, groundY - wallPx * 10f)
         drawPixelSprite(RivalsAndItemSprites.digitalWall, wallOrigin, wallPx)
     }
 
     // Animated projectile flying from right (pet) to left (wall)
     if (t.phase == TrainingPhase.FIRING) {
-        val startX = petOrigin.x - px * 2f
+        val startX = petOrigin.x - fxPx * 2f
         val endX = size.width * 0.18f
         val curX = startX + (endX - startX) * t.projectileProgress
         val fireball = RivalsAndItemSprites.fireballSprite(
             coreColor = Color(state.species.attackColorHex),
             big = t.lastShotWasCrit
         )
-        drawPixelSprite(fireball, Offset(curX, groundY - spriteDim * 0.65f), px * 0.95f)
+        drawPixelSprite(fireball, Offset(curX, groundY - spriteH * 0.65f), fxPx * 0.95f)
     }
 }
 
 private fun DrawScope.drawBattleScene(state: DigiPetUiState) {
     val b = state.battle
-    val px = (minOf(size.width, size.height) / 32f).coerceAtLeast(3.5f)
-    val spriteDim = px * 16f
     val groundY = size.height * 0.75f
+    val targetSpriteDim = minOf(size.width, size.height) * 0.50f
+    val fxPx = (targetSpriteDim / 16f).coerceAtLeast(3.2f)
 
     // Player Digimon on right facing left
     val playerPose = when (b.phase) {
         BattlePhase.CLASH -> SpritePose.ATTACK
-        BattlePhase.FINISHED -> if (b.playerWonBattle) SpritePose.HAPPY else SpritePose.SICK
+        BattlePhase.FINISHED -> if (b.playerWonBattle) SpritePose.HAPPY else SpritePose.SAD
         else -> if (state.animTick % 2 == 0) SpritePose.IDLE_1 else SpritePose.IDLE_2
     }
-    val playerOrigin = Offset(size.width * 0.62f, groundY - spriteDim)
+    val playerSprite = SpriteRegistry.getSpeciesSprite(state.species, playerPose)
+    val playerPx = (targetSpriteDim / maxOf(playerSprite.width, playerSprite.height).toFloat()).coerceAtLeast(2.5f)
+    val playerH = playerPx * playerSprite.height
+    val playerOrigin = Offset(size.width * 0.60f, groundY - playerH)
     val playerHurtFlash = b.phase == BattlePhase.ROUND_RESULT && !b.playerWonRound && state.animTick % 2 == 0
     drawPixelSprite(
-        sprite = SpriteRegistry.getSpeciesSprite(state.species, playerPose),
+        sprite = playerSprite,
         topLeft = playerOrigin,
-        pixelSize = px,
+        pixelSize = playerPx,
         flipX = false,
         silhouetteColor = if (playerHurtFlash) Color(0xFFFF5252) else null
     )
 
     // Rival Digimon on left facing right
-    val rivalOrigin = Offset(size.width * 0.12f, groundY - spriteDim)
+    val rivalSprite = SpriteRegistry.getRivalSprite(b.rival, attackPose = b.phase == BattlePhase.CLASH)
+    val rivalPx = (targetSpriteDim / maxOf(rivalSprite.width, rivalSprite.height).toFloat()).coerceAtLeast(3f)
+    val rivalW = rivalPx * rivalSprite.width
+    val rivalH = rivalPx * rivalSprite.height
+    val rivalOrigin = Offset(size.width * 0.10f, groundY - rivalH)
     val rivalHurtFlash = b.phase == BattlePhase.ROUND_RESULT && b.playerWonRound && state.animTick % 2 == 0
     drawPixelSprite(
-        sprite = SpriteRegistry.getRivalSprite(b.rival, attackPose = b.phase == BattlePhase.CLASH),
+        sprite = rivalSprite,
         topLeft = rivalOrigin,
-        pixelSize = px,
+        pixelSize = rivalPx,
         flipX = true,
         silhouetteColor = if (rivalHurtFlash) Color(0xFFFF5252) else null
     )
@@ -458,20 +488,20 @@ private fun DrawScope.drawBattleScene(state: DigiPetUiState) {
         val pFire = RivalsAndItemSprites.fireballSprite(Color(state.species.attackColorHex), big = b.playerWonRound)
         val rFire = RivalsAndItemSprites.fireballSprite(Color(b.rival.attackColorHex), big = !b.playerWonRound)
 
-        val pStart = playerOrigin.x - px * 2f
-        val rStart = rivalOrigin.x + spriteDim - px * 2f
+        val pStart = playerOrigin.x - fxPx * 2f
+        val rStart = rivalOrigin.x + rivalW - fxPx * 2f
 
-        val pEnd = if (b.playerWonRound) rivalOrigin.x + spriteDim * 0.4f else midX
-        val rEnd = if (b.playerWonRound) midX else playerOrigin.x + spriteDim * 0.2f
+        val pEnd = if (b.playerWonRound) rivalOrigin.x + rivalW * 0.4f else midX
+        val rEnd = if (b.playerWonRound) midX else playerOrigin.x + targetSpriteDim * 0.2f
 
         val pX = pStart + (pEnd - pStart) * b.clashProgress
         val rX = rStart + (rEnd - rStart) * b.clashProgress
 
         if (b.clashProgress < 0.65f || b.playerWonRound) {
-            drawPixelSprite(pFire, Offset(pX, groundY - spriteDim * 0.62f), px * 0.9f)
+            drawPixelSprite(pFire, Offset(pX, groundY - playerH * 0.62f), fxPx * 0.9f)
         }
         if (b.clashProgress < 0.65f || !b.playerWonRound) {
-            drawPixelSprite(rFire, Offset(rX, groundY - spriteDim * 0.62f), px * 0.9f)
+            drawPixelSprite(rFire, Offset(rX, groundY - rivalH * 0.62f), fxPx * 0.9f)
         }
     }
 }
@@ -530,7 +560,7 @@ private fun HomeHudOverlay(state: DigiPetUiState) {
                 Text(
                     text = "H:${pet.hunger}/4",
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (pet.hunger == 0) Color(0xFFFF5252) else Color(0xFFFFB74D)
+                    color = if (pet.hunger <= 1) Color(0xFFFF5252) else Color(0xFFFFB74D)
                 )
                 Text(
                     text = "F:${pet.strength}/4",
@@ -540,7 +570,7 @@ private fun HomeHudOverlay(state: DigiPetUiState) {
             }
         }
 
-        // Bottom hint when Digitama or Evolution Ready
+        // Bottom hint when Digitama, Evolution Ready, or Sad
         if (pet.pendingEvolution) {
             Text(
                 text = if (state.species == DigimonSpecies.DIGITAMA) "¡LISTO PARA ECLOSIONAR!" else "¡EVOLUCIÓN LISTA!",
@@ -559,6 +589,16 @@ private fun HomeHudOverlay(state: DigiPetUiState) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .background(Color(0xAA101824), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            )
+        } else if (com.example.engine.CareEvolutionEngine.isSad(pet)) {
+            Text(
+                text = "TRISTE • ¡NECESITA CUIDADO!",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFFFFE0E0),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .background(Color(0xCC5D2030), RoundedCornerShape(6.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             )
         }

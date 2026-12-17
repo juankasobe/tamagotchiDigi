@@ -372,4 +372,88 @@ object RivalsAndItemSprites {
             'B' to Color(0xFF567396)
         )
     )
+
+    // ─────────────────────── EMOTION FX SPRITES ─────────────────────────
+
+    val happyHeart = PixelSprite(
+        rows = listOf(
+            ".KK..KK.",
+            "KRRKKRRK",
+            "KRWRRRRK",
+            "KRRRRRRK",
+            ".KRRRRK.",
+            "..KRRK..",
+            "...KK..."
+        ),
+        palette = mapOf(
+            'K' to Color(0xFF2B0E18),
+            'R' to Color(0xFFFF4D7D),
+            'W' to Color(0xFFFFC1D3)
+        )
+    )
+
+    val happySparkle = PixelSprite(
+        rows = listOf(
+            "...Y...",
+            "...Y...",
+            "..YWY..",
+            "YYWWWYY",
+            "..YWY..",
+            "...Y...",
+            "...Y..."
+        ),
+        palette = mapOf(
+            'Y' to Color(0xFFFFD54F),
+            'W' to Color(0xFFFFFFFF)
+        )
+    )
+
+    val sadCloudFrame1 = PixelSprite(
+        rows = listOf(
+            "..KKKK..",
+            ".KGGGGK.",
+            "KGGGGGGK",
+            ".KKKKKK.",
+            "..B..B..",
+            "..B.....",
+            ".....B.."
+        ),
+        palette = mapOf(
+            'K' to Color(0xFF1E293B),
+            'G' to Color(0xFF78909C),
+            'B' to Color(0xFF4FC3F7)
+        )
+    )
+
+    val sadCloudFrame2 = PixelSprite(
+        rows = listOf(
+            "..KKKK..",
+            ".KGGGGK.",
+            "KGGGGGGK",
+            ".KKKKKK.",
+            ".....B..",
+            "..B..B..",
+            "..B....."
+        ),
+        palette = mapOf(
+            'K' to Color(0xFF1E293B),
+            'G' to Color(0xFF78909C),
+            'B' to Color(0xFF4FC3F7)
+        )
+    )
+
+    val sadTeardrop = PixelSprite(
+        rows = listOf(
+            "..K..",
+            ".KBK.",
+            "KWWBK",
+            "KBBBK",
+            ".KKK."
+        ),
+        palette = mapOf(
+            'K' to Color(0xFF142840),
+            'B' to Color(0xFF29B6F6),
+            'W' to Color(0xFFE1F5FE)
+        )
+    )
 }

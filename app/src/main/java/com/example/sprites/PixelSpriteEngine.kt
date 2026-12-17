@@ -14,6 +14,7 @@ enum class SpritePose {
     EAT,
     ATTACK,
     SLEEP,
+    SAD,
     SICK
 }
 
@@ -25,21 +26,93 @@ data class PixelSprite(
     val width: Int get() = rows.maxOfOrNull { it.length } ?: 0
 }
 
+/**
+ * Utility for building exact 24x24 pixel matrices and creating clean, pixel-accurate pose edits
+ * (shifting, patching eyes/mouths/limbs, swapping shades) without ever breaking grid dimensions.
+ */
+class PixelGrid24(initialRows: List<String>) {
+    private val grid: Array<CharArray> = Array(24) { r ->
+        val src = initialRows.getOrElse(r) { "" }
+        CharArray(24) { c -> if (c < src.length) src[c] else '.' }
+    }
+
+    fun set(x: Int, y: Int, ch: Char) {
+        if (x in 0..23 && y in 0..23) {
+            grid[y][x] = ch
+        }
+    }
+
+    fun fillRect(x: Int, y: Int, w: Int, h: Int, ch: Char) {
+        for (ry in y until (y + h)) {
+            for (rx in x until (x + w)) {
+                set(rx, ry, ch)
+            }
+        }
+    }
+
+    fun patch(startX: Int, startY: Int, pattern: List<String>) {
+        pattern.forEachIndexed { dy, row ->
+            row.forEachIndexed { dx, ch ->
+                if (ch != '_') { // '_' preserves existing pixel
+                    set(startX + dx, startY + dy, ch)
+                }
+            }
+        }
+    }
+
+    fun shift(dx: Int, dy: Int): PixelGrid24 {
+        val next = Array(24) { CharArray(24) { '.' } }
+        for (y in 0..23) {
+            for (x in 0..23) {
+                val nx = x + dx
+                val ny = y + dy
+                if (nx in 0..23 && ny in 0..23) {
+                    next[ny][nx] = grid[y][x]
+                }
+            }
+        }
+        return PixelGrid24(next.map { String(it) })
+    }
+
+    /**
+     * Squashes the upper body gently down by 1-2 rows (useful for curled SLEEP or slumped SAD poses).
+     */
+    fun squashDown(splitRow: Int = 12): PixelGrid24 {
+        val next = Array(24) { CharArray(24) { '.' } }
+        for (y in 0 until splitRow) {
+            val dstY = (y + 2).coerceAtMost(23)
+            for (x in 0..23) {
+                if (grid[y][x] != '.') next[dstY][x] = grid[y][x]
+            }
+        }
+        for (y in splitRow..23) {
+            val dstY = (y + 1).coerceAtMost(23)
+            for (x in 0..23) {
+                if (grid[y][x] != '.') next[dstY][x] = grid[y][x]
+            }
+        }
+        return PixelGrid24(next.map { String(it) })
+    }
+
+    fun toSprite(palette: Map<Char, Color>): PixelSprite =
+        PixelSprite(rows = grid.map { String(it) }, palette = palette)
+}
+
 object SpriteRegistry {
     fun getSpeciesSprite(species: DigimonSpecies, pose: SpritePose): PixelSprite {
         return when (species) {
-            DigimonSpecies.DIGITAMA -> BabyAndAgumonSprites.digitama(pose)
-            DigimonSpecies.BOTAMON -> BabyAndAgumonSprites.botamon(pose)
-            DigimonSpecies.KOROMON -> BabyAndAgumonSprites.koromon(pose)
-            DigimonSpecies.AGUMON -> BabyAndAgumonSprites.agumon(pose)
-            DigimonSpecies.GREYMON -> ChampionAndUltimateSprites.greymon(pose)
-            DigimonSpecies.TYRANOMON -> ChampionAndUltimateSprites.tyranomon(pose)
-            DigimonSpecies.MERAMON -> ChampionAndUltimateSprites.meramon(pose)
-            DigimonSpecies.DEVIMON -> ChampionAndUltimateSprites.devimon(pose)
-            DigimonSpecies.NUMEMON -> ChampionAndUltimateSprites.numemon(pose)
-            DigimonSpecies.METALGREYMON -> ChampionAndUltimateSprites.metalGreymon(pose)
-            DigimonSpecies.MAMEMON -> ChampionAndUltimateSprites.mamemon(pose)
-            DigimonSpecies.MONZAEMON -> ChampionAndUltimateSprites.monzaemon(pose)
+            DigimonSpecies.DIGITAMA -> BabyAndAgumonSprites24.digitama(pose)
+            DigimonSpecies.BOTAMON -> BabyAndAgumonSprites24.botamon(pose)
+            DigimonSpecies.KOROMON -> BabyAndAgumonSprites24.koromon(pose)
+            DigimonSpecies.AGUMON -> BabyAndAgumonSprites24.agumon(pose)
+            DigimonSpecies.GREYMON -> DinoAndFlameChampionSprites24.greymon(pose)
+            DigimonSpecies.TYRANOMON -> DinoAndFlameChampionSprites24.tyranomon(pose)
+            DigimonSpecies.MERAMON -> DinoAndFlameChampionSprites24.meramon(pose)
+            DigimonSpecies.DEVIMON -> DarkAndUltimateSprites24.devimon(pose)
+            DigimonSpecies.NUMEMON -> DarkAndUltimateSprites24.numemon(pose)
+            DigimonSpecies.METALGREYMON -> DarkAndUltimateSprites24.metalGreymon(pose)
+            DigimonSpecies.MAMEMON -> DarkAndUltimateSprites24.mamemon(pose)
+            DigimonSpecies.MONZAEMON -> DarkAndUltimateSprites24.monzaemon(pose)
         }
     }
 
@@ -57,7 +130,7 @@ fun DrawScope.drawPixelSprite(
     pixelSize: Float,
     flipX: Boolean = false,
     silhouetteColor: Color? = null,
-    subPixelGap: Float = 0.06f
+    subPixelGap: Float = 0.05f
 ) {
     val gap = (pixelSize * subPixelGap).coerceAtLeast(0f)
     val drawDim = (pixelSize - gap).coerceAtLeast(1f)

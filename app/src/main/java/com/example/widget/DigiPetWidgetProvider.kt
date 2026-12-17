@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import com.example.MainActivity
@@ -30,10 +31,11 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
         widgetScope.launch {
             try {
-                val repo = DigiPetRepository(DigiPetDatabase.getInstance(context).digiPetDao())
+                val repo = DigiPetRepository(DigiPetDatabase.getInstance(appContext).digiPetDao())
                 val pet = repo.ensureInitialized()
                 val sim = CareEvolutionEngine.simulateElapsedTime(pet, System.currentTimeMillis())
                 val latest = sim.updatedState
@@ -43,13 +45,16 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
                 for (id in appWidgetIds) {
                     val options = appWidgetManager.getAppWidgetOptions(id)
                     val views = DigiPetWidgetUpdater.buildRemoteViews(
-                        context = context,
+                        context = appContext,
                         pet = latest,
                         options = options,
-                        feedbackMessage = null
+                        feedbackMessage = null,
+                        appWidgetId = id
                     )
                     appWidgetManager.updateAppWidget(id, views)
                 }
+            } catch (t: Throwable) {
+                Log.e(TAG, "Error updating DigiPet widget", t)
             } finally {
                 pendingResult.finish()
             }
@@ -62,18 +67,22 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle
     ) {
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
         widgetScope.launch {
             try {
-                val repo = DigiPetRepository(DigiPetDatabase.getInstance(context).digiPetDao())
+                val repo = DigiPetRepository(DigiPetDatabase.getInstance(appContext).digiPetDao())
                 val pet = repo.ensureInitialized()
                 val views = DigiPetWidgetUpdater.buildRemoteViews(
-                    context = context,
+                    context = appContext,
                     pet = pet,
                     options = newOptions,
-                    feedbackMessage = null
+                    feedbackMessage = null,
+                    appWidgetId = appWidgetId
                 )
                 appWidgetManager.updateAppWidget(appWidgetId, views)
+            } catch (t: Throwable) {
+                Log.e(TAG, "Error resizing DigiPet widget", t)
             } finally {
                 pendingResult.finish()
             }
@@ -85,10 +94,11 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
         val action = intent.action ?: return
         if (action !in setOf(ACTION_FEED, ACTION_CLEAN, ACTION_HEAL, ACTION_LIGHTS)) return
 
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
         widgetScope.launch {
             try {
-                val repo = DigiPetRepository(DigiPetDatabase.getInstance(context).digiPetDao())
+                val repo = DigiPetRepository(DigiPetDatabase.getInstance(appContext).digiPetDao())
                 val now = System.currentTimeMillis()
                 val rawPet = repo.ensureInitialized(now)
                 val sim = CareEvolutionEngine.simulateElapsedTime(rawPet, now)
@@ -102,8 +112,21 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
                     repo = repo,
                     now = now
                 )
+                // Record feedback BEFORE saving to Room so any concurrent ViewModel sync preserves it!
+                DigiPetWidgetUpdater.rememberFeedback(feedback, now)
                 repo.savePetState(updatedPet)
-                DigiPetWidgetUpdater.pushUpdateToAll(context, updatedPet, feedback)
+                val widgetId = intent.getIntExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID,
+                    AppWidgetManager.INVALID_APPWIDGET_ID
+                )
+                DigiPetWidgetUpdater.pushUpdateToAll(
+                    context = appContext,
+                    pet = updatedPet,
+                    feedback = feedback,
+                    fallbackWidgetId = widgetId
+                )
+            } catch (t: Throwable) {
+                Log.e(TAG, "Error handling widget action: $action", t)
             } finally {
                 pendingResult.finish()
             }
@@ -119,26 +142,49 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
     ): Pair<PetStateEntity, String> {
         if (species == DigimonSpecies.DIGITAMA) {
             return if (action == ACTION_FEED) {
-                val warmed = pet.copy(
-                    carePointsStage = pet.carePointsStage + 1,
-                    lastTickEpochMs = now
-                )
-                val ready = CareEvolutionEngine.evolutionProgress(warmed, now) >= 1f
-                warmed.copy(pendingEvolution = warmed.pendingEvolution || ready) to
-                    if (ready) "¡Digitama listo! Abre para eclosionar" else "¡Calor dado al Digitama!"
+                if (pet.pendingEvolution) {
+                    // Allow hatching the Digitama directly from the widget!
+                    val hatched = pet.copy(
+                        speciesName = DigimonSpecies.BOTAMON.name,
+                        stageEnteredAtEpochMs = now,
+                        lastTickEpochMs = now,
+                        hunger = 3,
+                        strength = 2,
+                        weight = DigimonSpecies.BOTAMON.minWeight,
+                        carePointsStage = 0,
+                        pendingEvolution = false
+                    )
+                    repo.unlockSpecies(DigimonSpecies.BOTAMON, winRate = 0, nowMs = now)
+                    repo.logEvent(
+                        category = "EVOLVE",
+                        title = "¡Nació Botamon! (Widget)",
+                        detail = "El Digitama eclosionó desde tu pantalla de inicio.",
+                        timestampMs = now
+                    )
+                    hatched to "¡Nació Botamon!"
+                } else {
+                    val warmed = pet.copy(
+                        carePointsStage = pet.carePointsStage + 1,
+                        lastTickEpochMs = now
+                    )
+                    val pct = (CareEvolutionEngine.evolutionProgress(warmed, now) * 100f).toInt()
+                    val ready = pct >= 100
+                    warmed.copy(pendingEvolution = warmed.pendingEvolution || ready) to
+                        if (ready) "¡Listo! Pulsa ECLOSIÓN otra vez" else "¡Calor dado! ($pct%)"
+                }
             } else {
-                pet to "Toca la pantalla para cuidar tu Digitama"
+                pet to "Pulsa CALOR para eclosionar el Digitama"
             }
         }
 
         if (pet.isSleeping && action != ACTION_LIGHTS) {
-            return pet to "Zzz... Enciende la luz primero"
+            return pet to "Zzz... Pulsa LUZ para despertar"
         }
 
         return when (action) {
             ACTION_FEED -> {
                 if (pet.hunger >= 4) {
-                    pet to "${species.displayName} ya está lleno"
+                    pet to "${species.displayName} ya está lleno (4/4)"
                 } else {
                     val fed = pet.copy(
                         hunger = (pet.hunger + 1).coerceAtMost(4),
@@ -157,7 +203,7 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
                         detail = "${species.displayName} comió carne (+1 Hambre).",
                         timestampMs = now
                     )
-                    finalPet to if (ready) "¡Evolución lista! Abre DigiPet" else "¡Carne dada! +1 Hambre"
+                    finalPet to if (ready) "¡Evolución lista! Abre DigiPet" else "¡Carne dada! Hambre ${finalPet.hunger}/4"
                 }
             }
 
@@ -177,7 +223,7 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
                         timestampMs = now
                     )
                 }
-                cleaned to if (hadPoop) "¡Visor limpio!" else "Todo está reluciente"
+                cleaned to if (hadPoop) "¡Visor limpio!" else "Sin desechos • Todo limpio"
             }
 
             ACTION_HEAL -> {
@@ -217,7 +263,7 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
                     },
                     timestampMs = now
                 )
-                updated to if (newLightsOn) "¡Buenos días!" else "Buenas noches, Zzz..."
+                updated to if (newLightsOn) "¡Buenos días! Luz ON" else "Buenas noches, Zzz..."
             }
 
             else -> pet to ""
@@ -225,6 +271,7 @@ class DigiPetWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        private const val TAG = "DigiPetWidget"
         const val ACTION_FEED = "com.example.widget.ACTION_FEED"
         const val ACTION_CLEAN = "com.example.widget.ACTION_CLEAN"
         const val ACTION_HEAL = "com.example.widget.ACTION_HEAL"
@@ -238,38 +285,74 @@ object DigiPetWidgetUpdater {
 
     private val updaterScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    @Volatile
+    private var recentFeedbackText: String? = null
+
+    @Volatile
+    private var recentFeedbackTimestampMs: Long = 0L
+
+    fun rememberFeedback(message: String, nowMs: Long = System.currentTimeMillis()) {
+        recentFeedbackText = message
+        recentFeedbackTimestampMs = nowMs
+    }
+
+    private fun activeFeedback(explicitFeedback: String?, nowMs: Long): String? {
+        if (!explicitFeedback.isNullOrBlank()) return explicitFeedback
+        val text = recentFeedbackText
+        if (!text.isNullOrBlank() && (nowMs - recentFeedbackTimestampMs) < 5_000L) {
+            return text
+        }
+        return null
+    }
+
     fun updateAllWidgets(context: Context, petOverride: PetStateEntity? = null, feedback: String? = null) {
         val appContext = context.applicationContext
         updaterScope.launch {
-            val pet = petOverride ?: DigiPetRepository(
-                DigiPetDatabase.getInstance(appContext).digiPetDao()
-            ).ensureInitialized()
-            pushUpdateToAll(appContext, pet, feedback)
+            try {
+                val pet = petOverride ?: DigiPetRepository(
+                    DigiPetDatabase.getInstance(appContext).digiPetDao()
+                ).ensureInitialized()
+                pushUpdateToAll(appContext, pet, feedback)
+            } catch (t: Throwable) {
+                Log.e("DigiPetWidget", "Error syncing widgets", t)
+            }
         }
     }
 
-    fun pushUpdateToAll(context: Context, pet: PetStateEntity, feedback: String? = null) {
-        val manager = AppWidgetManager.getInstance(context)
-        val component = ComponentName(context, DigiPetWidgetProvider::class.java)
-        val ids = manager.getAppWidgetIds(component)
-        if (ids.isEmpty()) return
+    fun pushUpdateToAll(
+        context: Context,
+        pet: PetStateEntity,
+        feedback: String? = null,
+        fallbackWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+    ) {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext)
+        val component = ComponentName(appContext, DigiPetWidgetProvider::class.java)
+        val queriedIds = manager.getAppWidgetIds(component)
+        val targetIds = if (queriedIds.isNotEmpty()) {
+            queriedIds
+        } else if (fallbackWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            intArrayOf(fallbackWidgetId)
+        } else {
+            return
+        }
 
-        for (id in ids) {
+        for (id in targetIds) {
             val options = manager.getAppWidgetOptions(id)
-            val views = buildRemoteViews(context, pet, options, feedback)
+            val views = buildRemoteViews(appContext, pet, options, feedback, id)
             manager.updateAppWidget(id, views)
         }
     }
 
     /**
      * Prompts the Android launcher to pin the DigiPet widget directly onto the home screen (Android 8+).
-     * Returns true if the pin prompt was launched, or false if the launcher requires manual addition.
      */
     fun requestPinWidget(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
-        val manager = AppWidgetManager.getInstance(context)
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext)
         if (!manager.isRequestPinAppWidgetSupported) return false
-        val provider = ComponentName(context, DigiPetWidgetProvider::class.java)
+        val provider = ComponentName(appContext, DigiPetWidgetProvider::class.java)
         return manager.requestPinAppWidget(provider, null, null)
     }
 
@@ -277,9 +360,11 @@ object DigiPetWidgetUpdater {
         context: Context,
         pet: PetStateEntity,
         options: Bundle?,
-        feedbackMessage: String?
+        feedbackMessage: String?,
+        appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     ): RemoteViews {
-        val views = RemoteViews(context.packageName, R.layout.widget_digipet)
+        val appContext = context.applicationContext
+        val views = RemoteViews(appContext.packageName, R.layout.widget_digipet)
         val now = System.currentTimeMillis()
         val species = CareEvolutionEngine.speciesOf(pet)
         val theme = ShellTheme.fromId(pet.shellThemeId)
@@ -304,11 +389,13 @@ object DigiPetWidgetUpdater {
             R.id.widget_pet_title,
             "${species.displayName.uppercase()} • ${species.stage.displayName.uppercase()}"
         )
+        val isSad = CareEvolutionEngine.isSad(pet)
         val badgeText = when {
             pet.pendingEvolution -> "¡EVOL!"
             pet.isSick -> "ENFERMO"
             pet.poopCount > 0 -> "BAÑO:${pet.poopCount}"
             pet.isSleeping -> "ZZZ"
+            isSad -> "TRISTE"
             else -> "VER.1"
         }
         views.setTextViewText(R.id.widget_badge_alert, badgeText)
@@ -317,17 +404,19 @@ object DigiPetWidgetUpdater {
         val lcdBitmap = WidgetLcdRenderer.renderLcdBitmap(pet)
         views.setImageViewBitmap(R.id.widget_lcd_image, lcdBitmap)
 
-        // 4. Vitals & live status message
+        // 4. Vitals & live status message (preserving recent action feedback)
         views.setTextViewText(R.id.widget_hunger_text, "HAMBRE  ${meterBar(pet.hunger, 4)}")
         views.setTextViewText(R.id.widget_strength_text, "FUERZA  ${meterBar(pet.strength, 4)}")
 
-        val statusLine = feedbackMessage ?: when {
-            pet.pendingEvolution && species == DigimonSpecies.DIGITAMA -> "¡Listo para eclosionar! Toca para abrir"
-            pet.pendingEvolution -> "¡Listo para evolucionar! Toca para abrir"
-            species == DigimonSpecies.DIGITAMA -> "Pulsa COMER para dar calor al huevo"
+        val resolvedFeedback = activeFeedback(feedbackMessage, now)
+        val statusLine = resolvedFeedback ?: when {
+            pet.pendingEvolution && species == DigimonSpecies.DIGITAMA -> "¡Listo! Pulsa ECLOSIÓN para nacer"
+            pet.pendingEvolution -> "¡Listo para evolucionar! Toca LCD"
+            species == DigimonSpecies.DIGITAMA -> "Pulsa CALOR para acelerar el huevo"
             pet.isSick -> "¡Enfermo! Pulsa CURAR ahora"
             pet.poopCount >= 3 -> "¡Muchos desechos! Pulsa LIMPIAR"
             pet.hunger == 0 -> "¡Tiene hambre! Pulsa COMER"
+            isSad -> "¡Está triste! Cuida sus stats"
             pet.isSleeping -> "Durmiendo tranquilo • Pulsa LUZ"
             else -> "Sano y activo • Toca para jugar"
         }
@@ -355,15 +444,21 @@ object DigiPetWidgetUpdater {
             views.setTextViewText(R.id.widget_evolution_progress_text, evoText)
         }
 
-        // 6. Dynamic Light button label
+        // 6. Dynamic button labels
+        val feedLabel = when {
+            species == DigimonSpecies.DIGITAMA && pet.pendingEvolution -> "ECLOSIÓN"
+            species == DigimonSpecies.DIGITAMA -> "CALOR"
+            else -> "COMER"
+        }
+        views.setTextViewText(R.id.widget_btn_feed, feedLabel)
         views.setTextViewText(R.id.widget_btn_lights, if (pet.lightsOn) "LUZ ON" else "LUZ OFF")
 
-        // 7. Wire click intents: tapping LCD/header opens app; 4 quick buttons execute directly
-        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+        // 7. Wire click intents: tapping LCD/header opens app; 4 quick buttons execute explicit foreground broadcasts
+        val openAppIntent = Intent(appContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val openAppPending = PendingIntent.getActivity(
-            context,
+            appContext,
             100,
             openAppIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -373,27 +468,35 @@ object DigiPetWidgetUpdater {
 
         views.setOnClickPendingIntent(
             R.id.widget_btn_feed,
-            actionPendingIntent(context, DigiPetWidgetProvider.ACTION_FEED, 201)
+            actionPendingIntent(appContext, DigiPetWidgetProvider.ACTION_FEED, 201, appWidgetId)
         )
         views.setOnClickPendingIntent(
             R.id.widget_btn_clean,
-            actionPendingIntent(context, DigiPetWidgetProvider.ACTION_CLEAN, 202)
+            actionPendingIntent(appContext, DigiPetWidgetProvider.ACTION_CLEAN, 202, appWidgetId)
         )
         views.setOnClickPendingIntent(
             R.id.widget_btn_heal,
-            actionPendingIntent(context, DigiPetWidgetProvider.ACTION_HEAL, 203)
+            actionPendingIntent(appContext, DigiPetWidgetProvider.ACTION_HEAL, 203, appWidgetId)
         )
         views.setOnClickPendingIntent(
             R.id.widget_btn_lights,
-            actionPendingIntent(context, DigiPetWidgetProvider.ACTION_LIGHTS, 204)
+            actionPendingIntent(appContext, DigiPetWidgetProvider.ACTION_LIGHTS, 204, appWidgetId)
         )
 
         return views
     }
 
-    private fun actionPendingIntent(context: Context, action: String, reqCode: Int): PendingIntent {
+    private fun actionPendingIntent(
+        context: Context,
+        action: String,
+        reqCode: Int,
+        appWidgetId: Int
+    ): PendingIntent {
         val intent = Intent(context, DigiPetWidgetProvider::class.java).apply {
             this.action = action
+            setPackage(context.packageName)
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+            addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         }
         return PendingIntent.getBroadcast(
             context,

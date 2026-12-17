@@ -244,10 +244,11 @@ private fun DigiDexGridContent(
                                 .border(1.dp, Color(0xFF2B3E59), RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Canvas(modifier = Modifier.size(56.dp)) {
-                                val px = size.width / 16f
+                            Canvas(modifier = Modifier.size(60.dp)) {
+                                val sprite = SpriteRegistry.getSpeciesSprite(species, SpritePose.IDLE_1)
+                                val px = size.width / maxOf(sprite.width, sprite.height).toFloat()
                                 drawPixelSprite(
-                                    sprite = SpriteRegistry.getSpeciesSprite(species, SpritePose.IDLE_1),
+                                    sprite = sprite,
                                     topLeft = Offset.Zero,
                                     pixelSize = px,
                                     silhouetteColor = if (showFullSprite) null else Color(0xFF2E3B52)
@@ -295,22 +296,27 @@ private fun EvolutionSpritePreviewDialog(
     isUnlocked: Boolean,
     onDismiss: () -> Unit
 ) {
-    var selectedPoseMode by remember(species) { mutableIntStateOf(0) } // 0=Animado, 1=Ataque, 2=Feliz, 3=Dormir
+    // 0=Vivo, 1=Feliz, 2=Comer, 3=Ataque, 4=Dormir, 5=Triste, 6=Enfermo
+    var selectedPoseMode by remember(species) { mutableIntStateOf(0) }
     var animFrame by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(species) {
         while (true) {
-            delay(450L)
-            animFrame = (animFrame + 1) % 2
+            delay(440L)
+            animFrame = (animFrame + 1) % 6
         }
     }
 
     val activePose = when (selectedPoseMode) {
-        0 -> if (animFrame == 0) SpritePose.IDLE_1 else SpritePose.IDLE_2
-        1 -> SpritePose.ATTACK
-        2 -> SpritePose.HAPPY
-        else -> SpritePose.SLEEP
+        0 -> if (animFrame % 2 == 0) SpritePose.IDLE_1 else SpritePose.IDLE_2
+        1 -> if (animFrame % 2 == 0) SpritePose.HAPPY else SpritePose.IDLE_1
+        2 -> if (animFrame % 2 == 0) SpritePose.EAT else SpritePose.IDLE_1
+        3 -> if (animFrame % 2 == 0) SpritePose.ATTACK else SpritePose.IDLE_1
+        4 -> SpritePose.SLEEP
+        5 -> SpritePose.SAD
+        else -> SpritePose.SICK
     }
+    val isNightPreview = selectedPoseMode == 4
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -323,9 +329,9 @@ private fun EvolutionSpritePreviewDialog(
                 .testTag("evolution_preview_dialog")
         ) {
             Column(
-                modifier = Modifier.padding(18.dp),
+                modifier = Modifier.padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -353,48 +359,180 @@ private fun EvolutionSpritePreviewDialog(
                     }
                 }
 
-                // Enlarged Color LCD sprite preview stage
+                // Enlarged 24x24 Color LCD sprite preview stage with live emotion FX
                 Box(
                     modifier = Modifier
-                        .size(176.dp)
+                        .size(width = 220.dp, height = 176.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color(0xFF9AD8FF), Color(0xFFCDEEFF), Color(0xFF70C468))
+                                if (isNightPreview) {
+                                    listOf(Color(0xFF101935), Color(0xFF1E2D56), Color(0xFF1F4236))
+                                } else {
+                                    listOf(Color(0xFF8CD3FF), Color(0xFFCDEEFF), Color(0xFF70C468))
+                                }
                             )
                         )
                         .border(3.dp, Color(0xFF1A2333), RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Canvas(modifier = Modifier.size(136.dp)) {
-                        val px = size.width / 16f
-                        drawPixelSprite(
-                            sprite = SpriteRegistry.getSpeciesSprite(species, activePose),
-                            topLeft = Offset.Zero,
-                            pixelSize = px
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val sprite = SpriteRegistry.getSpeciesSprite(species, activePose)
+                        val targetDim = minOf(size.width, size.height) * 0.72f
+                        val spritePx = targetDim / maxOf(sprite.width, sprite.height).toFloat()
+                        val spriteW = spritePx * sprite.width
+                        val spriteH = spritePx * sprite.height
+                        val fxPx = targetDim / 16f
+
+                        val spriteX = if (selectedPoseMode == 2 || selectedPoseMode == 3) {
+                            size.width * 0.58f - spriteW / 2f
+                        } else {
+                            (size.width - spriteW) / 2f
+                        }
+                        val bounceY = if (activePose == SpritePose.HAPPY) -fxPx * 1.1f else 0f
+                        val spriteY = size.height * 0.86f - spriteH + bounceY
+
+                        // Ground shadow
+                        drawRect(
+                            color = Color(0x44000000),
+                            topLeft = Offset(spriteX + spriteW * 0.16f, size.height * 0.84f),
+                            size = androidx.compose.ui.geometry.Size(spriteW * 0.68f, fxPx * 0.8f)
                         )
+
+                        drawPixelSprite(
+                            sprite = sprite,
+                            topLeft = Offset(spriteX, spriteY),
+                            pixelSize = spritePx
+                        )
+
+                        // Pose-specific ambient FX
+                        when (selectedPoseMode) {
+                            1 -> {
+                                // Happy heart & golden sparkle
+                                val fx = if (animFrame % 2 == 0) {
+                                    com.example.sprites.RivalsAndItemSprites.happyHeart
+                                } else {
+                                    com.example.sprites.RivalsAndItemSprites.happySparkle
+                                }
+                                drawPixelSprite(
+                                    sprite = fx,
+                                    topLeft = Offset(spriteX + spriteW * 0.82f, spriteY - fxPx * 1.4f),
+                                    pixelSize = fxPx * 0.65f
+                                )
+                            }
+                            2 -> {
+                                // Animated 3-bite meat in front of Digimon
+                                val meat = when (animFrame % 3) {
+                                    0 -> com.example.sprites.RivalsAndItemSprites.meatFull
+                                    1 -> com.example.sprites.RivalsAndItemSprites.meatHalf
+                                    else -> com.example.sprites.RivalsAndItemSprites.meatBone
+                                }
+                                drawPixelSprite(
+                                    sprite = meat,
+                                    topLeft = Offset(size.width * 0.10f, size.height * 0.80f - fxPx * 6.5f),
+                                    pixelSize = fxPx * 0.78f
+                                )
+                            }
+                            3 -> {
+                                // Elemental attack fireball burst
+                                val fb = com.example.sprites.RivalsAndItemSprites.fireballSprite(
+                                    coreColor = Color(species.attackColorHex),
+                                    big = animFrame % 2 == 0
+                                )
+                                val shiftX = if (animFrame % 2 == 0) 0f else -fxPx * 2.2f
+                                drawPixelSprite(
+                                    sprite = fb,
+                                    topLeft = Offset(size.width * 0.12f + shiftX, size.height * 0.44f),
+                                    pixelSize = fxPx * 0.85f
+                                )
+                            }
+                            4 -> {
+                                // Pixel moon + floating Zzz
+                                val zU = fxPx * 0.55f
+                                val zOff = (animFrame % 3) * zU
+                                val zColor = Color(0xFF90CAF9)
+                                val zx = spriteX + spriteW * 0.78f
+                                val zy = spriteY - zOff
+                                drawRect(zColor, Offset(zx, zy), androidx.compose.ui.geometry.Size(zU * 3f, zU))
+                                drawRect(zColor, Offset(zx + zU * 2f, zy + zU), androidx.compose.ui.geometry.Size(zU, zU))
+                                drawRect(zColor, Offset(zx + zU, zy + zU * 2f), androidx.compose.ui.geometry.Size(zU, zU))
+                                drawRect(zColor, Offset(zx, zy + zU * 3f), androidx.compose.ui.geometry.Size(zU * 3f, zU))
+                            }
+                            5 -> {
+                                // Sad animated rain cloud
+                                val cloud = if (animFrame % 2 == 0) {
+                                    com.example.sprites.RivalsAndItemSprites.sadCloudFrame1
+                                } else {
+                                    com.example.sprites.RivalsAndItemSprites.sadCloudFrame2
+                                }
+                                drawPixelSprite(
+                                    sprite = cloud,
+                                    topLeft = Offset(spriteX + spriteW * 0.74f, spriteY - fxPx * 2.2f),
+                                    pixelSize = fxPx * 0.72f
+                                )
+                            }
+                            6 -> {
+                                // Sick floating skull
+                                val bob = if (animFrame % 2 == 0) 0f else -fxPx * 0.8f
+                                drawPixelSprite(
+                                    sprite = com.example.sprites.RivalsAndItemSprites.skullSprite,
+                                    topLeft = Offset(spriteX + spriteW * 0.78f, spriteY - fxPx * 2.2f + bob),
+                                    pixelSize = fxPx * 0.70f
+                                )
+                            }
+                        }
                     }
                 }
 
-                // Pose selector row
-                Row(
+                // 7-pose selector cleanly arranged in two balanced rows
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    val poseLabels = listOf("Vivo", "Ataque", "Feliz", "Dormir")
-                    poseLabels.forEachIndexed { idx, label ->
-                        FilterChip(
-                            selected = selectedPoseMode == idx,
-                            onClick = { selectedPoseMode = idx },
-                            modifier = Modifier.weight(1f),
-                            label = {
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    maxLines = 1
-                                )
-                            }
-                        )
+                    val row1 = listOf(0 to "Vivo", 1 to "Feliz", 2 to "Comer", 3 to "Ataque")
+                    val row2 = listOf(4 to "Dormir", 5 to "Triste", 6 to "Enfermo")
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        row1.forEach { (idx, label) ->
+                            FilterChip(
+                                selected = selectedPoseMode == idx,
+                                onClick = { selectedPoseMode = idx },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("preview_pose_$idx"),
+                                label = {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                }
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        row2.forEach { (idx, label) ->
+                            FilterChip(
+                                selected = selectedPoseMode == idx,
+                                onClick = { selectedPoseMode = idx },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("preview_pose_$idx"),
+                                label = {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1
+                                    )
+                                }
+                            )
+                        }
                     }
                 }
 
@@ -404,7 +542,7 @@ private fun EvolutionSpritePreviewDialog(
                         .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Text(
                         text = "Ataque: ${species.signatureAttack}",

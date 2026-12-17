@@ -129,10 +129,35 @@ object CareEvolutionEngine {
         return hour >= 22 || hour < 7
     }
 
+    fun isSad(state: PetStateEntity): Boolean {
+        val species = speciesOf(state)
+        if (species == DigimonSpecies.DIGITAMA || state.isSleeping || state.isSick) return false
+        return state.hunger <= 1 || state.strength == 0 || state.poopCount >= 3
+    }
+
+    fun resolveHomePose(
+        state: PetStateEntity,
+        animTick: Int,
+        overridePose: com.example.sprites.SpritePose? = null
+    ): com.example.sprites.SpritePose {
+        if (overridePose != null) return overridePose
+        val species = speciesOf(state)
+        return when {
+            state.isSleeping -> com.example.sprites.SpritePose.SLEEP
+            state.isSick -> com.example.sprites.SpritePose.SICK
+            isSad(state) -> com.example.sprites.SpritePose.SAD
+            species == DigimonSpecies.DIGITAMA && state.pendingEvolution -> {
+                if (animTick % 2 == 0) com.example.sprites.SpritePose.HAPPY else com.example.sprites.SpritePose.IDLE_2
+            }
+            animTick % 2 == 0 -> com.example.sprites.SpritePose.IDLE_1
+            else -> com.example.sprites.SpritePose.IDLE_2
+        }
+    }
+
     fun needsAttention(state: PetStateEntity): Boolean {
         val species = speciesOf(state)
         if (species == DigimonSpecies.DIGITAMA) return state.pendingEvolution
-        return state.hunger == 0 ||
+        return state.hunger <= 1 ||
             state.strength == 0 ||
             state.poopCount >= 3 ||
             state.isSick ||
