@@ -1,0 +1,97 @@
+    // ───────────────────────────── NUMEMON (24x24) ──────────────────────
+
+    private val numemonBase = listOf(
+        "........................",
+        "........................",
+        "........................",
+        "......KKKK....KKKK......",
+        ".....KWWWWK..KWWWWK.....",
+        ".....KWWKWK..KWWKWK.....",
+        ".....KWWWWK..KWWWWK.....",
+        "......KKLK....KLKK......",
+        ".......KLK....KLK.......",
+        "......KLLKKKKKKLLK......",
+        ".....KLLGGGGGGGGLLK.....",
+        "....KLLGGGGGGGGGGGDK....",
+        "...KLLGGGGGGGGGGGGDDK...",
+        "...KGGGGGKPPPPKGGGGDK...",
+        "..KGGGGGGPPPPPPGGGGDDK..",
+        "..KGGGGGGGGGGGGGGGGDDK..",
+        ".KGGGGGGGGGGGGGGGGGGDDK.",
+        ".KGGGDDDDDDDDDDDDDDDDDK.",
+        "..KKKKKKKKKKKKKKKKKKKK..",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+    )
+
+    private val numemonSleepRows = listOf(
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "........................",
+        "......KKKK....KKKK......",
+        ".....KWWWWK..KWWWWK.....",
+        ".....KKKKKK..KKKKKK.....",
+        ".....KLLGGGGGGGGLLK.....",
+        "....KLLGGGGGGGGGGGDK....",
+        "...KGGGGGGGGGGGGGGDDK...",
+        "..KGGGGGGGGGGGGGGGGDDK..",
+        ".KGGGGGGGGGGGGGGGGGGDDK.",
+        ".KGGGDDDDDDDDDDDDDDDDDK.",
+        "..KKKKKKKKKKKKKKKKKKKK..",
+        "........................",
+        "........................",
+        "........................",
+        "........................"
+    )
+
+    fun numemon(pose: SpritePose): PixelSprite = when (pose) {
+        SpritePose.IDLE_1 -> PixelGrid24(numemonBase).shift(0, 2).toSprite(numemonPalette)
+        SpritePose.IDLE_2 -> PixelGrid24(numemonBase).squashDown(13).shift(0, 1).toSprite(numemonPalette)
+        SpritePose.HAPPY -> PixelGrid24(numemonBase).shift(0, -1).apply {
+            patch(6, 3, listOf(
+                ".KK....KK.",
+                "K..K..K..K"
+            ))
+            patch(8, 12, listOf(
+                "PPPPPPPP",
+                ".PPPPPP."
+            ))
+        }.toSprite(numemonPalette)
+        SpritePose.EAT -> PixelGrid24(numemonBase).shift(0, 2).apply {
+            patch(8, 14, listOf(
+                "KPPPPPPK",
+                "KPPPPPPK",
+                ".KPPPPK."
+            ))
+        }.toSprite(numemonPalette)
+        SpritePose.ATTACK -> PixelGrid24(numemonBase).shift(-1, 1).apply {
+            patch(8, 13, listOf(
+                "KPPPPPPK",
+                "PPPPPPPP"
+            ))
+        }.toSprite(numemonPalette)
+        SpritePose.SLEEP -> PixelGrid24(numemonSleepRows).shift(0, 2).toSprite(numemonPalette)
+        SpritePose.SAD -> PixelGrid24(numemonBase).squashDown(12).apply {
+            patch(5, 6, listOf(
+                "KWWWWK..KWWWWK",
+                ".KUUWK..KUUWK."
+            ))
+        }.toSprite(numemonPalette)
+        SpritePose.SICK -> PixelGrid24(numemonBase).squashDown(12).apply {
+            patch(6, 5, listOf(
+                "KWK....KWK",
+                "WKW....WKW",
+                "KWK....KWK"
+            ))
+        }.toSprite(numemonPalette)
+    }

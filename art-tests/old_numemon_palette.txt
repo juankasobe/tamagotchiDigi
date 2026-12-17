@@ -1,0 +1,9 @@
+    private val numemonPalette = mapOf(
+        'K' to Color(0xFF162413),
+        'L' to Color(0xFFA9EA7C), // bright lime highlight
+        'G' to Color(0xFF66BA47), // classic slug green
+        'D' to Color(0xFF3E8228), // dark slug shadow
+        'W' to Color(0xFFFFFFFF), // big bulging eyes
+        'P' to Color(0xFFFF6E91), // derpy pink tongue
+        'U' to Color(0xFF4FC3F7)  // sad teardrop
+    )
