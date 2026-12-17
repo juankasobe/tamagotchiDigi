@@ -23,6 +23,7 @@ object DinoAndFlameChampionSprites24 {
         'P' to Color(0xFF0868E8),
         'C' to Color(0xFFC8C8C8),
         'W' to Color(0xFFF8F8F8),
+        'R' to Color(0xFFC8241C),
         'U' to Color(0xFF4FC3F7)
     )
 
@@ -38,7 +39,7 @@ object DinoAndFlameChampionSprites24 {
         ".KBBBBBBBBBBBBBBNNNK....",
         ".KJJJJJJJJJJJJNNK.......",
         ".KJWJWJWKJKJKJNNK.......",
-        "....KHHTSSDDSDKK.KKTHTK.",
+        ".KKKKKKKKKKKKKKK.KKTHTK.",
         "....KTSTPTSTTDKKKKPTDKK.",
         "....KTTSTHTTSTPKKTTSKK..",
         "..KWWK.TSTHTTSTKTTDSKK..",
@@ -64,12 +65,7 @@ object DinoAndFlameChampionSprites24 {
             ))
         }.toSprite(greymonPalette)
         SpritePose.EAT -> PixelGrid24(greymonBase).apply {
-            patch(1, 9, listOf(
-                "KJJJJJJJJJJJJNNK.......",
-                "KKKKKKKKKKKKKKKK.......",
-                "KJJWJWJWJWJWJNK........",
-                "KKKKKKKKKKKKKKK........"
-            ))
+            patch(1, 10, listOf("KWWRRRRRRRWWKNNK"))
         }.toSprite(greymonPalette)
         SpritePose.ATTACK -> PixelGrid24(greymonBase).shift(-1, 0).apply {
             fillRect(6, 5, 4, 3, 'B')
@@ -79,25 +75,23 @@ object DinoAndFlameChampionSprites24 {
                 "__KK"
             ))
             patch(0, 9, listOf(
-                "KJJWJWJWJWJWJNNK.......",
-                "KKKKKKKKKKKKKKKK.......",
-                "KJJWJWJWJWJWJNK........",
-                "KKKKKKKKKKKKKKK........"
+                "KJJWJWJWJWJWJNNK",
+                "KKKKKKKKKKKKKKKK"
             ))
         }.toSprite(greymonPalette)
         SpritePose.SLEEP -> PixelGrid24(greymonBase).squashDown(12).apply {
-            fillRect(7, 8, 4, 3, 'B')
+            fillRect(7, 8, 4, 2, 'B')
             patch(7, 9, listOf("KKKK"))
         }.toSprite(greymonPalette)
         SpritePose.SAD -> PixelGrid24(greymonBase).squashDown(12).apply {
-            fillRect(7, 8, 4, 3, 'B')
+            fillRect(7, 8, 4, 2, 'B')
             patch(8, 8, listOf("EE"))
-            set(7, 10, 'U')
-            set(7, 11, 'U')
+            set(6, 10, 'U')
             set(6, 11, 'U')
+            set(5, 11, 'U')
         }.toSprite(greymonPalette)
         SpritePose.SICK -> PixelGrid24(greymonBase).squashDown(12).apply {
-            fillRect(7, 8, 4, 3, 'B')
+            fillRect(7, 8, 4, 2, 'B')
             patch(7, 8, listOf(
                 "K_K",
                 "_K_",
@@ -124,28 +118,28 @@ object DinoAndFlameChampionSprites24 {
 
     private val tyranomonBase = listOf(
         "........................",
-        ".....KKKGGGK............",
-        "....KRRRRGGGK...........",
-        "...KRRRRRRLGK...........",
-        ".KKRRRESRRRGGK..........",
-        ".RRRRRRRRRDLGK..........",
-        ".RRRRRRRRRSGGKK.........",
-        ".RRRRRRRRSSKGGGK........",
-        ".KKKKKKRRRRSGGKK........",
-        ".....KRRRRSSKGGGK.......",
-        "....KBHRRRSSSLGGK.......",
-        "...KBBBBRRRSSSGGK.......",
-        "...KBBBBBRRRSRKGGK......",
-        "...KBBBRRRRRRRSLGKK.....",
-        "...KBBBRRRRRRRSSGGGK....",
-        "....KBBBBBKRRRSSRLGKK...",
-        "....KBBBBBKRRSSSRRGGGK..",
-        ".....KBBBBKRRRSRRRRLGRK.",
-        "......KKBBBRRRRRRRRRRRK.",
-        ".......KRRKKRRRKRRRRRK..",
-        "......KRRRKKRRRKKKKKK...",
-        ".......KKK.KBBRK........",
-        "............KKK.........",
+        "........KKKKKK..GGG.....",
+        ".......KRRRRRRK.LGG.....",
+        ".....KKKRRRKKKRRK.......",
+        "...KKRRRRKKESRRRKGGG....",
+        "...KKRRRRKKESRRRKGGG....",
+        ".KKRRRRSRRRRRRSSKLGG....",
+        ".KKKKKKKKRRRSSSSSK......",
+        "...KRRRRRRRRRRRRKKGGG...",
+        "...KRRRRRRRRRRRRKKGGG...",
+        "....KKKKKKKRRSSSSKLLG...",
+        ".......KRRRRRRRRSKKK....",
+        "....KKKRBBBBKKRRRKKK....",
+        "....KKKRBBBBKKRRRKKK....",
+        "...KBKKBBBBKBRRRRRKKKKK.",
+        "...KRKKBBBBKRBRRKRKKRRK.",
+        "....KKKBBBBBKKKKRRSSRK..",
+        "....KKKBBBBBKKKKRRSSRK..",
+        "...KKRRKBBBBBRKKRRRRK...",
+        ".KKBKRRRKKKKKKBBKBKKBK..",
+        ".KKKKKKKKKK..KKKKKKKKK..",
+        "........................",
+        "........................",
         "........................"
     )
 
@@ -153,46 +147,45 @@ object DinoAndFlameChampionSprites24 {
         SpritePose.IDLE_1 -> PixelGrid24(tyranomonBase).toSprite(tyranomonPalette)
         SpritePose.IDLE_2 -> PixelGrid24(tyranomonBase).shift(0, 1).toSprite(tyranomonPalette)
         SpritePose.HAPPY -> PixelGrid24(tyranomonBase).shift(0, -1).apply {
-            fillRect(6, 2, 4, 3, 'R')
-            patch(6, 2, listOf(
+            fillRect(10, 4, 4, 2, 'R')
+            patch(10, 4, listOf(
                 ".KK.",
                 "K__K"
             ))
         }.toSprite(tyranomonPalette)
         SpritePose.EAT -> PixelGrid24(tyranomonBase).apply {
-            patch(1, 8, listOf(
-                "KKKKKKK",
-                "RWKWKRR",
-                "RRRRRRK"
+            patch(1, 7, listOf(
+                "KKKKKKKKKK",
+                "KWKWKWKRRR",
+                "KRRRRRRRRR"
             ))
         }.toSprite(tyranomonPalette)
         SpritePose.ATTACK -> PixelGrid24(tyranomonBase).shift(-1, 0).apply {
-            fillRect(5, 3, 4, 3, 'R')
-            patch(5, 3, listOf(
+            fillRect(9, 5, 4, 2, 'R')
+            patch(9, 5, listOf(
                 "KKKK",
-                "CEER",
-                "KKKK"
+                "_CC_"
             ))
-            patch(0, 8, listOf(
-                "KRRRRRRK.",
-                "KWKWKWKW.",
-                "KRRRRRRK."
+            patch(0, 7, listOf(
+                "KKKKKKKKKK",
+                "KWKWKWKRRR",
+                "KRRRRRRRRR"
             ))
         }.toSprite(tyranomonPalette)
         SpritePose.SLEEP -> PixelGrid24(tyranomonBase).squashDown(12).apply {
-            fillRect(6, 6, 4, 3, 'R')
-            patch(7, 6, listOf("KK"))
+            fillRect(10, 7, 4, 2, 'R')
+            patch(10, 8, listOf("KKKK"))
         }.toSprite(tyranomonPalette)
         SpritePose.SAD -> PixelGrid24(tyranomonBase).squashDown(12).apply {
-            fillRect(6, 6, 4, 3, 'R')
-            patch(7, 6, listOf("CE"))
-            set(6, 8, 'U')
-            set(6, 9, 'U')
-            set(5, 9, 'U')
+            fillRect(10, 7, 4, 2, 'R')
+            patch(11, 7, listOf("ES"))
+            set(6, 10, 'U')
+            set(6, 11, 'U')
+            set(5, 11, 'U')
         }.toSprite(tyranomonPalette)
         SpritePose.SICK -> PixelGrid24(tyranomonBase).squashDown(12).apply {
-            fillRect(6, 6, 4, 3, 'R')
-            patch(6, 6, listOf(
+            fillRect(10, 7, 4, 2, 'R')
+            patch(10, 7, listOf(
                 "K_K",
                 "_K_",
                 "K_K"

@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Tyranomon - side profile traced from the generated Tyranomon sprite (tyranomon-v4).
+"""Tyranomon - traced from the generated Tyranomon sprite (tyranomon-v2).
 
-Brick-red dinosaur with light-grey round belly, bright green dorsal plates along
-the back and tail, blue eye, grey claws, tail extending right.
+Chunky upright brick-red dinosaur facing left, boxy light-grey belly with a red
+arm and white claws, bright green square dorsal plates along the back, blue eye,
+grey-white claws on the feet, tail extending to the lower right.
 """
 from redesign_core import R, Grid
 
@@ -24,28 +25,28 @@ PALETTE = {
 
 BASE = [
     "........................",  # 0
-    ".....KKKGGGK............",  # 1
-    "....KRRRRGGGK...........",  # 2
-    "...KRRRRRRLGK...........",  # 3
-    ".KKRRRESRRRGGK..........",  # 4  eye
-    ".RRRRRRRRRDLGK..........",  # 5
-    ".RRRRRRRRRSGGKK.........",  # 6
-    ".RRRRRRRRSSKGGGK........",  # 7
-    ".KKKKKKRRRRSGGKK........",  # 8
-    ".....KRRRRSSKGGGK.......",  # 9
-    "....KBHRRRSSSLGGK.......",  # 10
-    "...KBBBBRRRSSSGGK.......",  # 11
-    "...KBBBBBRRRSRKGGK......",  # 12
-    "...KBBBRRRRRRRSLGKK.....",  # 13
-    "...KBBBRRRRRRRSSGGGK....",  # 14
-    "....KBBBBBKRRRSSRLGKK...",  # 15
-    "....KBBBBBKRRSSSRRGGGK..",  # 16
-    ".....KBBBBKRRRSRRRRLGRK.",  # 17
-    "......KKBBBRRRRRRRRRRRK.",  # 18
-    ".......KRRKKRRRKRRRRRK..",  # 19
-    "......KRRRKKRRRKKKKKK...",  # 20
-    ".......KKK.KBBRK........",  # 21
-    "............KKK.........",  # 22
+    "........KKKKKK..GGG.....",  # 1
+    ".......KRRRRRRK.LGG.....",  # 2
+    ".....KKKRRRKKKRRK.......",  # 3
+    "...KKRRRRKKESRRRKGGG....",  # 4  eye row
+    "...KKRRRRKKESRRRKGGG....",  # 5
+    ".KKRRRRSRRRRRRSSKLGG....",  # 6  snout
+    ".KKKKKKKKRRRSSSSSK......",  # 7  mouth line
+    "...KRRRRRRRRRRRRKKGGG...",  # 8
+    "...KRRRRRRRRRRRRKKGGG...",  # 9
+    "....KKKKKKKRRSSSSKLLG...",  # 10
+    ".......KRRRRRRRRSKKK....",  # 11
+    "....KKKRBBBBKKRRRKKK....",  # 12 belly
+    "....KKKRBBBBKKRRRKKK....",  # 13
+    "...KBKKBBBBKBRRRRRKKKKK.",  # 14 arm / tail
+    "...KRKKBBBBKRBRRKRKKRRK.",  # 15
+    "....KKKBBBBBKKKKRRSSRK..",  # 16
+    "....KKKBBBBBKKKKRRSSRK..",  # 17
+    "...KKRRKBBBBBRKKRRRRK...",  # 18
+    ".KKBKRRRKKKKKKBBKBKKBK..",  # 19 feet / claws
+    ".KKKKKKKKKK..KKKKKKKKK..",  # 20
+    "........................",  # 21
+    "........................",  # 22
     "........................",  # 23
 ]
 
@@ -54,49 +55,49 @@ def _poses():
     b = lambda: Grid(BASE)
     out = {"IDLE_1": b(), "IDLE_2": b().shift(0, 1)}
 
-    # HAPPY: bounce up, closed happy eye arc
+    # HAPPY: bounce up, closed happy eye arc (eye after shift at rows 4-5)
     g = b().shift(0, -1)
-    g.fill(6, 2, 4, 3, "R")
-    g.patch(6, 2, [".KK.", "K__K"])
+    g.fill(10, 4, 4, 2, "R")
+    g.patch(10, 4, [".KK.", "K__K"])
     out["HAPPY"] = g
 
-    # EAT: open roaring mouth with white teeth and red lower jaw
+    # EAT: open mouth with white fangs and red lower jaw
     g = b()
-    g.patch(1, 8, [
-        "KKKKKKK",
-        "RWKWKRR",
-        "RRRRRRK",
+    g.patch(1, 7, [
+        "KKKKKKKKKK",
+        "KWKWKWKRRR",
+        "KRRRRRRRRR",
     ])
     out["EAT"] = g
 
-    # ATTACK: lunge left, fierce eye, open fanged mouth (no fire)
+    # ATTACK: lunge left, fierce narrow eye, roaring fanged mouth (no fire)
     g = b().shift(-1, 0)
-    g.fill(5, 3, 4, 3, "R")
-    g.patch(5, 3, ["KKKK", "CEER", "KKKK"])
-    g.patch(0, 8, [
-        "KRRRRRRK.",
-        "KWKWKWKW.",
-        "KRRRRRRK.",
+    g.fill(9, 5, 4, 2, "R")
+    g.patch(9, 5, ["KKKK", "_CC_"])
+    g.patch(0, 7, [
+        "KKKKKKKKKK",
+        "KWKWKWKRRR",
+        "KRRRRRRRRR",
     ])
     out["ATTACK"] = g
 
-    # SLEEP: squashed with closed eyelid (eye after squash at row 6)
+    # SLEEP: squashed with closed eyelid (eye after squash at rows 7-8)
     g = b().squash(12)
-    g.fill(6, 6, 4, 3, "R")
-    g.patch(7, 6, ["KK"])
+    g.fill(10, 7, 4, 2, "R")
+    g.patch(10, 8, ["KKKK"])
     out["SLEEP"] = g
 
     # SAD: squashed, droopy eye, teardrop
     g = b().squash(12)
-    g.fill(6, 6, 4, 3, "R")
-    g.patch(7, 6, ["CE"])
-    g.set(6, 8, "U").set(6, 9, "U").set(5, 9, "U")
+    g.fill(10, 7, 4, 2, "R")
+    g.patch(11, 7, ["ES"])
+    g.set(6, 10, "U").set(6, 11, "U").set(5, 11, "U")
     out["SAD"] = g
 
     # SICK: squashed, dizzy X eye
     g = b().squash(12)
-    g.fill(6, 6, 4, 3, "R")
-    g.patch(6, 6, ["K_K", "_K_", "K_K"])
+    g.fill(10, 7, 4, 2, "R")
+    g.patch(10, 7, ["K_K", "_K_", "K_K"])
     out["SICK"] = g
     return out
 

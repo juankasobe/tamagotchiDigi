@@ -20,6 +20,7 @@ PALETTE = {
     "P": "#0868E8",  # bright blue tiger stripe
     "C": "#C8C8C8",  # grey claws
     "W": "#F8F8F8",  # white claws / teeth
+    "R": "#C8241C",  # red tongue
     "U": "#4FC3F7",  # sad teardrop
 }
 
@@ -36,7 +37,7 @@ BASE = [
     R(1, "K", "J" * 12, "NN", "K", 7),                          # 9  tan jaw
     R(1, "K", "JWJWJWKJKJKJ", "NN", "K", 7),                    # 10 teeth band
     # ---- torso / arm / tail / legs (traced from generated sprite) ----
-    R(4, "K", "HHTSSDDSD", "KK", 1, "KKTHTK", 1),               # 11
+    R(1, "K" * 15, ".", "KKTHTK", "."),                         # 11 chin outline separates jaw from chest
     R(4, "K", "TSTPTSTTD", "KKKK", "PTDKK", 1),                 # 12
     R(4, "K", "TTSTHTTSTPK", "K", "TTSKK", 2),                  # 13 (pattern 11 chars)
     R(2, "KWWK", 1, "TSTHTTST", "K", "TTDSKK", 2),              # 14 arm claw
@@ -62,14 +63,9 @@ def _poses():
     g.patch(7, 5, [".KK.", "K__K"])
     out["HAPPY"] = g
 
-    # EAT: jaw drops open showing teeth (dark mouth gap between jaws)
+    # EAT: open mouth with red tongue and white fangs (jaw stays above chest line)
     g = b()
-    g.patch(1, 9, [
-        "KJJJJJJJJJJJJNNK.......",
-        "KKKKKKKKKKKKKKKK.......",
-        "KJJWJWJWJWJWJNK........",
-        "KKKKKKKKKKKKKKK........",
-    ])
+    g.patch(1, 10, ["KWWRRRRRRRWWKNNK"])
     out["EAT"] = g
 
     # ATTACK: lunge left, fierce narrowed eye, roaring fanged maw (no fire)
@@ -77,29 +73,27 @@ def _poses():
     g.fill(6, 5, 4, 3, "B")
     g.patch(6, 5, ["KKKK", "_KEE", "__KK"])
     g.patch(0, 9, [
-        "KJJWJWJWJWJWJNNK.......",
-        "KKKKKKKKKKKKKKKK.......",
-        "KJJWJWJWJWJWJNK........",
-        "KKKKKKKKKKKKKKK........",
+        "KJJWJWJWJWJWJNNK",
+        "KKKKKKKKKKKKKKKK",
     ])
     out["ATTACK"] = g
 
     # SLEEP: squashed with closed eyelid (eye after squash at rows 8-9)
     g = b().squash(12)
-    g.fill(7, 8, 4, 3, "B")
+    g.fill(7, 8, 4, 2, "B")
     g.patch(7, 9, ["KKKK"])
     out["SLEEP"] = g
 
     # SAD: squashed, droopy eye, teardrop
     g = b().squash(12)
-    g.fill(7, 8, 4, 3, "B")
+    g.fill(7, 8, 4, 2, "B")
     g.patch(8, 8, ["EE"])
-    g.set(7, 10, "U").set(7, 11, "U").set(6, 11, "U")
+    g.set(6, 10, "U").set(6, 11, "U").set(5, 11, "U")
     out["SAD"] = g
 
     # SICK: squashed, dizzy X eye
     g = b().squash(12)
-    g.fill(7, 8, 4, 3, "B")
+    g.fill(7, 8, 4, 2, "B")
     g.patch(7, 8, ["K_K", "_K_", "K_K"])
     out["SICK"] = g
     return out
